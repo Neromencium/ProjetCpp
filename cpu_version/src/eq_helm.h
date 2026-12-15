@@ -1,0 +1,49 @@
+#ifndef _EQ_HELM_H
+#define _EQ_HELM_H
+
+#include "parameters.h"
+#include <Eigen/Sparse>
+#include <iostream>
+
+
+class HelmSystem
+{
+ public :
+  virtual ~HelmSystem() {}
+
+  virtual void create_A( const Parameters & params ) = 0;
+  Eigen::SparseMatrix<double, Eigen::RowMajor> mat_A;
+
+  virtual double sol_exacte( const double & x, const Parameters & params ) = 0; 
+};
+
+
+
+// La fabrique associée.
+HelmSystem * get_helm_system( const Parameters & params );
+////////////////////////
+
+
+
+/**********************
+ * Les classes filles.
+ **********************/
+
+
+class HelmSystem_1D : public HelmSystem
+{
+ public:
+  virtual void create_A( const Parameters & params ) override;
+  virtual double sol_exacte( const double & x, const Parameters & params ) override;
+};
+
+
+class HelmSystem_2D : public HelmSystem
+{
+ public:
+  virtual void create_A( const Parameters & params ) override;
+  virtual double sol_exacte( const double & x, const Parameters & params ) override;
+};
+
+
+#endif

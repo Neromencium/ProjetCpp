@@ -1,0 +1,48 @@
+a_x = 0.0
+b_x = 1.0
+n_x = 40
+
+a_y = 0.0
+b_y = 1.0
+n_y = 40
+
+a_z = 0.0
+b_z = 1.0
+n_z = 40
+
+
+k = 1.0
+
+tol = 1e-10
+
+n_iter_max = 1000
+
+eq_type = 0
+precond_type = 2
+algo_type = 1
+restart = 10
+
+cond_g = 0
+cond_d = 0
+val_cond_g = 2.0
+val_cond_d = 1.0
+
+function_source = "sin(x) * x"
+
+sol_exacte = 1
+
+output = "test.dat"
+
+debug = true
+
+[sol_exacte1]
+m = 4.0
+
+
+
+
+   
+
+
+             
+  

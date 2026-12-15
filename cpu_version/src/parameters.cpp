@@ -1,0 +1,168 @@
+#include "exprtk.hpp"
+#include "parameters.h"
+#include <toml11/single_include/toml.hpp>
+#include <iostream>
+#include <cmath>
+#include <string>
+#include <functional>
+#include <memory>
+
+
+Eigen::VectorXd get_VectorXd_from_toml( const toml::value & tomlfile, const std::string & name )
+{
+    // On aimerait bien faire ça, mais ce n'est pas possible :
+    // return toml::find<Eigen::VectorXd>(tomlfile, name);
+    // On doit le faire en 2 étapes et passer par un "Map" de Eigen...
+    std::vector<double> vec = toml::find<std::vector<double>>(tomlfile, name);
+    const Eigen::VectorXd result = Eigen::Map<Eigen::VectorXd>(vec.data(), vec.size());
+    return result;
+}
+
+
+//********************************************************************************************************************************
+
+
+using Func3D = std::function<double(double, double, double)>;
+
+Func3D creer_fonction_exprtk(const std::string& formule) {
+  struct ContexteExprTk {
+    double x = 0.0;
+    double y = 0.0;
+    double z = 0.0;
+    exprtk::symbol_table<double> symbol_table;
+    exprtk::expression<double> expression;
+  };
+
+  auto ctx = std::make_shared<ContexteExprTk>();
+  ctx->symbol_table.add_variable("x", ctx->x);
+  ctx->symbol_table.add_variable("y", ctx->y);
+  ctx->symbol_table.add_variable("z", ctx->z);
+  ctx->symbol_table.add_constants();
+  ctx->expression.register_symbol_table(ctx->symbol_table);
+
+  exprtk::parser<double> parser;
+  if (!parser.compile(formule, ctx->expression)) {
+    return nullptr;
+  }
+
+  return [ctx](double vx, double vy, double vz) -> double {
+    ctx->x = vx;
+    ctx->y = vy;
+    ctx->z = vz;
+    return ctx->expression.value();
+  };
+}
+
+
+//********************************************************************************************************************************
+
+
+void Parameters::read_from_file( const std::string & filename )
+{
+    this->tomlfile = toml::parse(filename, toml::spec::v(1,1,0));
+    
+    // Récupère chaque paramètre
+    this->output = toml::find<std::string>(this->tomlfile, "output");
+    if (this->tomlfile.contains("debug")) {
+      this->debug = toml::find<bool>(this->tomlfile, "debug");
+    }
+    
+    this->dimension = toml::find<int>(this->tomlfile, "dimension");
+
+    this->sol_exacte = toml::find<int>(this->tomlfile, "sol_exacte");
+    this->k = toml::find<double>(this->tomlfile, "k");
+
+    this->algo_type = toml::find<int>(this->tomlfile, "algo_type");
+    this->precond_type = toml::find<int>(this->tomlfile, "precond_type");
+
+    this->n_iter_max = toml::find<int>(this->tomlfile, "n_iter_max");
+    this->tol = toml::find<double>(this->tomlfile, "tol");
+     
+    this->restart = toml::find<int>(this->tomlfile, "restart");
+      
+    
+    //*************************************************************************
+
+    
+    this->a_x = toml::find<double>(this->tomlfile, "a_x");
+    this->b_x = toml::find<double>(this->tomlfile, "b_x");
+    this->n_x = toml::find<int>(this->tomlfile, "n_x");
+    this->h_x = (this->b_x - this->a_x) / (this->n_x - 1);
+
+    for (int i(0); i<=(this->n_x - 1); i++)
+      {
+	this->list_x.push_back(a_x + h_x*i); 
+      }
+
+    this->a_y = toml::find<double>(this->tomlfile, "a_y");
+    this->b_y = toml::find<double>(this->tomlfile, "b_y");
+    this->n_y = toml::find<int>(this->tomlfile, "n_y");
+    this->h_y = (this->b_y - this->a_y) / (this->n_y - 1);
+
+    for (int i(0); i<=(this->n_y - 1); i++)
+      {
+	this->list_y.push_back(a_y + h_y*i); 
+      }
+
+    this->a_z = toml::find<double>(this->tomlfile, "a_z");
+    this->b_z = toml::find<double>(this->tomlfile, "b_z");
+    this->n_z = toml::find<int>(this->tomlfile, "n_z");
+    this->h_z = (this->b_z - this->a_z) / (this->n_z - 1);
+
+    for (int i(0); i<=(this->n_z - 1); i++)
+      {
+	this->list_z.push_back(a_z + h_z*i); 
+      }
+
+    
+    //*************************************************************************
+    
+    
+    std::string function_toml;
+    if (sol_exacte == 1)
+    {
+      sol_exacte_activated = true;
+      
+      this->m_sol = toml::find<double>(this->tomlfile, "sol_exacte1", "m");
+      function_toml = "((" + std::to_string(this->m_sol) + "*pi)^2 - " + std::to_string(this->k) + "^2) * sin(" + std::to_string(this->m_sol) + "*pi*x)";
+      this->function_source = creer_fonction_exprtk(function_toml);
+
+      this->list_cond_1D << 0, 0;
+      this->list_val_cond_1D << 0.0, 0.0;
+    }
+    
+    else
+    {
+      sol_exacte_activated = false;
+      
+      function_toml = toml::find<std::string>(this->tomlfile, "function_source");
+      this->function_source = creer_fonction_exprtk(function_toml);
+
+      this->list_cond_1D = get_VectorXd_from_toml( this->tomlfile, "list_cond_1D" );
+      this->list_val_cond_1D = get_VectorXd_from_toml( this->tomlfile, "list_val_cond_1D" );
+    }
+  
+        
+    if (this->output != "") { this->save_output = true; }
+}
+
+
+void Parameters::print( std::ostream & output ) const
+{
+    output << "# ------------------------" << std::endl;
+
+    output << "# Dimension : " << this->dimension << std::endl;
+    output << "# Nombre max d'itérations : " << this->n_iter_max << std::endl;
+    output << "# Tolérance des méthodes itératives : " << this->tol << std::endl;
+    output << "# Nombre d'onde k : " << this->k << std::endl;
+    
+    if (this->save_output) {
+        output << "# Fichier de sortie : " << this->output << std::endl;
+    }
+    else {
+        output << "# Pas de fichier de sortie." << std::endl;
+    }
+    
+    output << "# Debug : " << this->debug << std::endl;
+    output << "# ------------------------" << std::endl;
+}

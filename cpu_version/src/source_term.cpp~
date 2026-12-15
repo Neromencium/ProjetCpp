@@ -1,0 +1,76 @@
+#include "source_term.h"
+#include <cmath>
+#include <Eigen/Dense>
+#include <iostream>
+
+
+// Fonction qui coorespond à la fabrique
+SourceTerm * get_source_term( const Parameters & params )
+{ 
+  if (params.dimension == 1) {
+    return new SourceTerm_1D();
+  }
+  else if (params.dimension == 2){
+    return new SourceTerm_2D();
+  }
+
+  else {
+    std::cerr << "HelmSystem inconnu" << std::endl;
+    exit(-2);
+    return NULL;
+  }
+}
+
+
+/**********************
+* Les classes filles.
+**********************/
+
+
+void SourceTerm_1D::create_source( const Parameters & params ) {
+
+  this->vect_b = Eigen::VectorXd(params.n_x - 2);
+  this->vect_b.setZero();
+
+  for (int i(0); i < (params.n_x - 2); i++)
+  {
+    vect_b(i) = params.function_source( params.list_x[i+1], 0, 0 );
+  }
+
+  if (params.list_cond_1D(0) == 0)
+    {
+      vect_b(0) += params.list_val_cond_1D(0) / std::pow(params.h_x, 2); 
+    }
+  else
+    {
+      vect_b(0) = vect_b(0) * 0.5;
+      vect_b(0) -= params.list_val_cond_1D(0) / params.h_x;  
+    }
+
+  if (params.list_cond_1D(1) == 0)
+    {
+      vect_b(params.n_x - 3) += params.list_val_cond_1D(1) / std::pow(params.h_x, 2); 
+    }
+  else
+    {
+      vect_b(params.n_x - 3) = vect_b(params.n_x - 3) * 0.5;
+      vect_b(params.n_x - 3) -= params.list_val_cond_1D(1) / params.h_x;  
+    }
+
+}
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+void SourceTerm_2D::create_source( const Parameters & params ) {
+
+  this->vect_b = Eigen::VectorXd(params.n_x - 2);
+  this->vect_b.setZero();
+
+
+}
