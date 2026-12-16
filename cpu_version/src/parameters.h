@@ -29,7 +29,8 @@ public:
   std::function<double(double, double, double)> function_source;
   double m_sol = 0.0;
   
-  int n_iter_max = 1000;              
+  int n_iter_max = 1000;
+  int restart;
   bool save_output = false;          // Enregistrement du fichier de sortie
   
   double tol;                        // Tolérance pour les méthodes itératives
@@ -50,12 +51,12 @@ public:
   double h_z;
   std::vector<double> list_z;
 
-
-  Eigen::VectorXd list_cond_1D{2}, list_cond_2D{4}, list_cond_3D{6};  
+  Eigen::VectorXi list_cond_1D{2}, list_cond_2D{4}, list_cond_3D{6};  
   Eigen::VectorXd list_val_cond_1D{2}, list_val_cond_2D{4}, list_val_cond_3D{6};
   
-
-  int restart;
+  bool mode_perf = false;
+  int step_perf = 1;
+  
     
   // Construit les paramètres à partir du nom de fichier
   void read_from_file( const std::string & filename );

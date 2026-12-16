@@ -1,17 +1,17 @@
 a_x = 0.0
 b_x = 1.0
-n_x = 40
+n_x = 50
 
 a_y = 0.0
 b_y = 1.0
-n_y = 40
+n_y = 50
 
 a_z = 0.0
 b_z = 1.0
 n_z = 40
 
 
-list_cond_1D = [0, 0]
+list_cond_1D = [0, 1]
 list_val_cond_1D = [1.0, 1.0]
 
 list_cond_2D = [0, 0, 0, 0]
@@ -19,7 +19,6 @@ list_val_cond_2D = [1.0, 1.0, 0.0, 2.0]
 
 list_cond_3D = [0, 0, 0, 0, 0, 0]
 list_val_cond_3D = [1.0, 1.0, 0.0, 2.0, 3.0, 2.0]
-
 
 
 k = 1.0
@@ -31,20 +30,30 @@ algo_type = 1
 
 tol = 1e-10
 n_iter_max = 1000
-restart = 10
+restart = 100
 
 
 function_source = "sin(x) * x"
-sol_exacte = 1
+sol_exacte = 2
+
+
+mode_perf = false
+step_perf = 5
 
 
 output = "test.dat"
 debug = true
 
 
-[sol_exacte1]
+[1D]
+[1D.sol_exacte1]
 m = 4.0
 
+[2D]
+[2D.sol_exacte1]
+m = 4.0
+[2D.sol_exacte2]
+m = 4.0
 
 
 

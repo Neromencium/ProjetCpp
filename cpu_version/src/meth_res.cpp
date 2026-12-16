@@ -28,10 +28,12 @@ AlgoIteratif * get_algo( const Parameters & params )
 **********************/
 
 void Grad_Conj::res_system( const Parameters & params, const HelmSystem * helm_system, const SourceTerm * source_term, const Precond * precond,
-			    Eigen::VectorXd & X, std::vector<double> & list_residu ){
+                            Eigen::VectorXd & X, std::vector<double> & list_residu ){
 
   list_residu.clear();
-  int N = params.n_x - 2;
+  int N = (params.n_x - 2) *
+    (params.dimension > 1 ? params.n_y - 2 : 1) *
+    (params.dimension > 2 ? params.n_z - 2 : 1) ;
 
   if ( (source_term->vect_b).norm() == 0 ){X = Eigen::VectorXd::Zero(N);}
 
@@ -86,11 +88,13 @@ void Grad_Conj::res_system( const Parameters & params, const HelmSystem * helm_s
 
 
 void Gmres::res_system( const Parameters & params, const HelmSystem * helm_system, const SourceTerm * source_term, const Precond * precond,
-			Eigen::VectorXd & X, std::vector<double> & list_residu ){
+                        Eigen::VectorXd & X, std::vector<double> & list_residu ){
 
   list_residu.clear();
-  int N = params.n_x - 2;
-  
+  int N = (params.n_x - 2) *
+    (params.dimension > 1 ? params.n_y - 2 : 1) *
+    (params.dimension > 2 ? params.n_z - 2 : 1) ;
+
   if ( (source_term->vect_b).norm() == 0 ){X = Eigen::VectorXd::Zero(N);}
 
   
@@ -112,8 +116,6 @@ void Gmres::res_system( const Parameters & params, const HelmSystem * helm_syste
 
     while ( res_rel > params.tol && k <= params.n_iter_max )
     {  
-      list_residu.push_back( res_rel );
-
       beta = r.norm();
       j = 1;
       
@@ -132,61 +134,62 @@ void Gmres::res_system( const Parameters & params, const HelmSystem * helm_syste
       //**************************************
 
       while( j <= m && k <= params.n_iter_max && std::abs(g(j-1)) / (source_term->vect_b.norm()) > params.tol )
-	{
-	  if (params.debug){ std::cout << res_rel << " " << k << std::endl; }
-	  k = k+1;
+        {
+          if (params.debug){ std::cout << res_rel << " " << k << std::endl; }
+          list_residu.push_back( res_rel );
+          k = k+1;
 
-	  precond->apply_precond(helm_system->mat_A, list_v[j-1], z);
-	  list_z.push_back(z);
-	  
-	  w = helm_system->mat_A * list_z[j-1];
+          precond->apply_precond(helm_system->mat_A, list_v[j-1], z);
+          list_z.push_back(z);
+          
+          w = helm_system->mat_A * list_z[j-1];
 
-	  for (int i(1) ; i<=j ; i++)
-	    {
-	      mat_H(i-1, j-1) = w.dot(list_v[i-1]);
-	      w -= mat_H(i-1, j-1) * list_v[i-1];
-	    }
+          for (int i(1) ; i<=j ; i++)
+            {
+              mat_H(i-1, j-1) = w.dot(list_v[i-1]);
+              w -= mat_H(i-1, j-1) * list_v[i-1];
+            }
 
-	  double h_next = w.norm(); 
-	  mat_H(j,j-1) = h_next;
-	  if (h_next > 1e-14)
-	    {
-	      list_v.push_back( w / mat_H(j,j-1) );
-	    }
-	  else
-	    {
-	      list_v.push_back( Eigen::VectorXd::Zero(N) );
-	    }
+          double h_next = w.norm(); 
+          mat_H(j,j-1) = h_next;
+          if (h_next > 1e-14)
+            {
+              list_v.push_back( w / mat_H(j,j-1) );
+            }
+          else
+            {
+              list_v.push_back( Eigen::VectorXd::Zero(N) );
+            }
 
-	  for (int i(1) ; i<=j-1 ; i++)
-	    {
-	      L1 = mat_H(i-1,j-1);
-	      L2 = mat_H(i,j-1);
-	      mat_H(i-1,j-1) = list_c[i-1] * L1 - list_s[i-1] * L2;
-	      mat_H(i,j-1) = list_s[i-1] * L1 + list_c[i-1] * L2;
-	    }
+          for (int i(1) ; i<=j-1 ; i++)
+            {
+              L1 = mat_H(i-1,j-1);
+              L2 = mat_H(i,j-1);
+              mat_H(i-1,j-1) = list_c[i-1] * L1 - list_s[i-1] * L2;
+              mat_H(i,j-1) = list_s[i-1] * L1 + list_c[i-1] * L2;
+            }
 
-	  alpha = std::sqrt( std::pow(mat_H(j-1,j-1),2) + std::pow(mat_H(j,j-1),2) );
-	  list_c.push_back( mat_H(j-1,j-1)/alpha );
-	  list_s.push_back( -mat_H(j,j-1)/alpha );
+          alpha = std::sqrt( std::pow(mat_H(j-1,j-1),2) + std::pow(mat_H(j,j-1),2) );
+          list_c.push_back( mat_H(j-1,j-1)/alpha );
+          list_s.push_back( -mat_H(j,j-1)/alpha );
 
-	  mat_H(j-1,j-1) = alpha;
-	  mat_H(j,j-1) = 0;
+          mat_H(j-1,j-1) = alpha;
+          mat_H(j,j-1) = 0;
 
-	  g(j) = list_s[j-1] * g(j-1);
-	  g(j-1) = list_c[j-1] * g(j-1);
+          g(j) = list_s[j-1] * g(j-1);
+          g(j-1) = list_c[j-1] * g(j-1);
 
-	  j += 1;
-	}
+          j += 1;
+        }
 
       //**************************************
       
       y = ( (mat_H.block(0, 0, j-1, j-1)).triangularView<Eigen::Upper>() ).solve(g.head(j-1));
 
       for (int i(1) ; i<=j-1 ; i++)
-	{
-	  X += y(i-1) * list_z[i-1];
-	}
+        {
+          X += y(i-1) * list_z[i-1];
+        }
 
       r = source_term->vect_b - helm_system->mat_A * X;
       res_rel = r.norm() / source_term->vect_b.norm();

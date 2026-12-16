@@ -2,6 +2,7 @@
 #include "eq_helm.h"
 #include "source_term.h"
 #include "meth_res.h"
+#include "create_file.h"
 #include "gpfile_create.h"
 
 #include <string>
@@ -28,6 +29,7 @@ int main( int argc, char ** argv )
   /*************************
    * 1 - Affichage des paramètres choisis
    *************************/
+
   Parameters params;
   params.read_from_file( filename );
         
@@ -42,81 +44,65 @@ int main( int argc, char ** argv )
   HelmSystem * helm_system = get_helm_system( params );
   helm_system->create_A( params );
 
+  std::cout << "Matrice A symétrique ? (0 = non, 1 = oui) : " << isSymmetric( helm_system->mat_A, 1e-12 ) << std::endl;
+
   SourceTerm * source_term = get_source_term( params );
   source_term->create_source( params );
 
   Precond * precond = get_precond( params, helm_system->mat_A );
 
   AlgoIteratif * algo = get_algo( params );
-
+  
 
   /*************************
-   * 3 - Calcul de la solution
+   * 3 - Calcul de la solution et de l'erreur finale (si il y a solution exacte)
    *************************/
 
   std::vector<double> list_residu;
-  Eigen::VectorXd X = Eigen::VectorXd::Random(params.n_x - 2);
+  
+  Eigen::VectorXd X = Eigen::VectorXd::Random( (params.n_x - 2) *
+                                               (params.dimension > 1 ? params.n_y - 2 : 1) *
+                                               (params.dimension > 2 ? params.n_z - 2 : 1) );
+ 
   algo->res_system( params, helm_system, source_term, precond, X, list_residu );
 
 
+  //***************************************
+
+
+  if (params.sol_exacte_activated)
+    {
+    
+      double err = 0.0;
+
+      switch(params.dimension)
+        {
+        case 1 :    
+          for (int i(0); i<params.n_x - 2; i++)
+            {
+              double xi = params.a_x + (i+1)*params.h_x;
+              err = std::max( err, std::abs( X(i) - helm_system->sol_exacte({xi}, params) ) );
+            }  
+          break;
+
+        case 2:/*
+                 int nx_in = params.n_x - 2 ;
+                 auto id = [nx_in](int i, int j) { return j * nx_in + i; };
+               */
+          break;
+        }
+
+      std::cout << "Erreur : " << err << std::endl;
+    }
+
+  
   /*************************
    * 4 - Enregistrement de la solution et de l'évolution du résidu
    *************************/
 
-  std::ofstream file;
-  int X_size = static_cast<int>(X.size());
-  int list_res_size = static_cast<int>(list_residu.size());
-  int max_boucle = std::max(X_size, list_res_size);
-  double xi, sol_exacte_xi;
-
-  const std::string step = "\t"; 
-  // "NaN" pour que Gnuplot/Python l'ignore sans décaler les colonnes
-  const std::string empty = "NaN"; 
-
+  if (params.save_output && params.dimension == 1 && params.mode_perf == false){file_create1(X, params, helm_system, list_residu);}
+  if (params.save_output && params.dimension == 2 && params.mode_perf == false){file_create2(X, params, helm_system, list_residu);}
   
-  if (params.save_output)
-  {
-    file = std::ofstream( "results/" + params.output );
-    
-    if ( X_size < max_boucle )
-    {
-      for (int i(0); i<X_size; i++)
-        {
-          xi = params.a_x + (i+1)*params.h_x;
-          sol_exacte_xi = helm_system->sol_exacte(xi, params);
-          if ( params.sol_exacte_activated ){ file << xi << step << X(i) << step << sol_exacte_xi << step << list_residu[i] << step << i << std::endl; }
-          else { file << xi << X(i) << step << list_residu[i] << std::endl; }
-        }
-
-      for (int i(X_size) ; i<max_boucle ; i++)
-        {
-          if ( params.sol_exacte_activated ){ file << empty << step << empty << step << empty << step << list_residu[i] << step << i << std::endl; }
-          else { file << empty << step << empty << step << list_residu[i] << std::endl; }
-        }
-    }
-
-    else
-    {
-      for (int i(0); i<list_res_size; i++)
-        {  
-          xi = params.a_x + (i+1)*params.h_x;
-          sol_exacte_xi = helm_system->sol_exacte(xi, params);
-          if ( params.sol_exacte_activated ){ file << xi << step << X(i) << step << sol_exacte_xi << step << list_residu[i] << step << i << std::endl; }
-          else { file << xi << step << X(i) << step << list_residu[i] << std::endl; }
-        }
-
-      for (int i(list_res_size) ; i<max_boucle ; i++)
-        {
-          xi = params.a_x + (i+1)*params.h_x;
-          sol_exacte_xi = helm_system->sol_exacte(xi, params);
-          if ( params.sol_exacte_activated ){ file << xi << step << X(i) << step << sol_exacte_xi << step << empty << step << empty << std::endl; }
-          else { file << xi << step << X(i) << step << empty << step << empty << std::endl; }
-        }
-    }
-    file.close();
-  }
-
-  
-  if (params.save_output){gpcreate1(params);}
+  if (params.save_output && params.dimension == 1 && params.mode_perf == false){gpcreate1(params);}
   
 }

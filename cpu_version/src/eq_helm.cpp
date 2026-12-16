@@ -21,6 +21,22 @@ HelmSystem * get_helm_system( const Parameters & params )
   }
 }
 
+// Fonction la symétrie d'une matrice
+bool isSymmetric(const Eigen::SparseMatrix<double>& mat, double tol) {
+    if (mat.rows() != mat.cols()) return false;
+
+    Eigen::SparseMatrix<double> diff = mat - Eigen::SparseMatrix<double>(mat.transpose());
+    
+    for (int k = 0; k < diff.outerSize(); ++k) {
+        for (typename Eigen::SparseMatrix<double>::InnerIterator it(diff, k); it; ++it) {
+            if (std::abs(it.value()) > tol) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 
 /**********************
 * Les classes filles.
@@ -78,7 +94,9 @@ void HelmSystem_1D::create_A(const Parameters & params) {
 
 //******
 
-double HelmSystem_1D::sol_exacte( const double & x, const Parameters & params ){
+double HelmSystem_1D::sol_exacte( const std::vector<double> & point, const Parameters & params ){
+  const double x = point[0];
+
   if (params.sol_exacte == 1)
   {
     return sin(params.m_sol * params.PI * x);
@@ -145,11 +163,24 @@ void HelmSystem_2D::create_A(const Parameters & params) {
 }
 
 
-double HelmSystem_2D::sol_exacte( const double & x, const Parameters & params ){
+double HelmSystem_2D::sol_exacte( const std::vector<double> & point, const Parameters & params ){
+  const double x = point[0];
+  const double y = point[1];
+      
   if (params.sol_exacte == 1)
   {
-    return 0;
+    return std::cos(params.m_sol * params.PI * x) * std::sin(params.PI * params.m_sol * y) + 2*x + 3*y + 1;
+  }
+
+  else if (params.sol_exacte == 2)
+  {
+    return std::cos(params.m_sol * params.PI * x) * std::sin(params.PI * params.m_sol * y);
   }
 
   else {return 0;}
 }
+
+
+
+
+

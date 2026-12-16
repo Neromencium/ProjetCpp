@@ -14,7 +14,7 @@ class HelmSystem
   virtual void create_A( const Parameters & params ) = 0;
   Eigen::SparseMatrix<double, Eigen::RowMajor> mat_A;
 
-  virtual double sol_exacte( const double & x, const Parameters & params ) = 0; 
+  virtual double sol_exacte( const std::vector<double> & point, const Parameters & params ) = 0; 
 };
 
 
@@ -23,6 +23,9 @@ class HelmSystem
 HelmSystem * get_helm_system( const Parameters & params );
 ////////////////////////
 
+
+// Fonction la symétrie d'une matrice
+bool isSymmetric(const Eigen::SparseMatrix<double>& mat, double tol);
 
 
 /**********************
@@ -34,7 +37,7 @@ class HelmSystem_1D : public HelmSystem
 {
  public:
   virtual void create_A( const Parameters & params ) override;
-  virtual double sol_exacte( const double & x, const Parameters & params ) override;
+  virtual double sol_exacte( const std::vector<double> & point, const Parameters & params ) override;
 };
 
 
@@ -42,7 +45,7 @@ class HelmSystem_2D : public HelmSystem
 {
  public:
   virtual void create_A( const Parameters & params ) override;
-  virtual double sol_exacte( const double & x, const Parameters & params ) override;
+  virtual double sol_exacte( const std::vector<double> & point, const Parameters & params ) override;
 };
 
 

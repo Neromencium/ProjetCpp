@@ -8,11 +8,16 @@
 #include <memory>
 
 
-Eigen::VectorXd get_VectorXd_from_toml( const toml::value & tomlfile, const std::string & name )
+Eigen::VectorXi get_VectorXd_from_toml_int( const toml::value & tomlfile, const std::string & name )
 {
-    // On aimerait bien faire ça, mais ce n'est pas possible :
-    // return toml::find<Eigen::VectorXd>(tomlfile, name);
-    // On doit le faire en 2 étapes et passer par un "Map" de Eigen...
+    std::vector<int> vec = toml::find<std::vector<int>>(tomlfile, name);
+    const Eigen::VectorXi result = Eigen::Map<Eigen::VectorXi>(vec.data(), vec.size());
+    return result;
+}
+
+
+Eigen::VectorXd get_VectorXd_from_toml_double( const toml::value & tomlfile, const std::string & name )
+{
     std::vector<double> vec = toml::find<std::vector<double>>(tomlfile, name);
     const Eigen::VectorXd result = Eigen::Map<Eigen::VectorXd>(vec.data(), vec.size());
     return result;
@@ -91,7 +96,7 @@ void Parameters::read_from_file( const std::string & filename )
 
     for (int i(0); i<=(this->n_x - 1); i++)
       {
-	this->list_x.push_back(a_x + h_x*i); 
+        this->list_x.push_back(a_x + h_x*i); 
       }
 
     this->a_y = toml::find<double>(this->tomlfile, "a_y");
@@ -101,7 +106,7 @@ void Parameters::read_from_file( const std::string & filename )
 
     for (int i(0); i<=(this->n_y - 1); i++)
       {
-	this->list_y.push_back(a_y + h_y*i); 
+        this->list_y.push_back(a_y + h_y*i); 
       }
 
     this->a_z = toml::find<double>(this->tomlfile, "a_z");
@@ -111,7 +116,7 @@ void Parameters::read_from_file( const std::string & filename )
 
     for (int i(0); i<=(this->n_z - 1); i++)
       {
-	this->list_z.push_back(a_z + h_z*i); 
+        this->list_z.push_back(a_z + h_z*i); 
       }
 
     
@@ -119,17 +124,67 @@ void Parameters::read_from_file( const std::string & filename )
     
     
     std::string function_toml;
-    if (sol_exacte == 1)
+    if (this->sol_exacte == 1 && this->dimension == 1)
     {
       sol_exacte_activated = true;
       
-      this->m_sol = toml::find<double>(this->tomlfile, "sol_exacte1", "m");
+      this->m_sol = toml::find<double>(this->tomlfile, "1D", "sol_exacte1", "m");
       function_toml = "((" + std::to_string(this->m_sol) + "*pi)^2 - " + std::to_string(this->k) + "^2) * sin(" + std::to_string(this->m_sol) + "*pi*x)";
       this->function_source = creer_fonction_exprtk(function_toml);
 
+      this->a_x = 0;
+      this->b_x = 1;
+      this->h_x = (this->b_x - this->a_x) / (this->n_x - 1);
+      
       this->list_cond_1D << 0, 0;
       this->list_val_cond_1D << 0.0, 0.0;
     }
+
+    else if (this->sol_exacte == 1 && this->dimension == 2)
+      {
+        sol_exacte_activated = true;
+
+        this->m_sol = toml::find<double>(this->tomlfile, "2D", "sol_exacte1", "m");
+        const std::string m_str = std::to_string(this->m_sol);
+        const std::string k_str = std::to_string(this->k);
+
+        function_toml = "(2.0 * (" + m_str + "*pi)^2 - " + k_str + "^2) * sin(" + m_str + "*pi*x) * cos(" + m_str + "*pi*y) - (" + k_str + "^2) * (2.0*x + 1.0)";
+        this->function_source = creer_fonction_exprtk(function_toml);
+
+        this->a_x = 0;
+        this->b_x = 1;
+        this->h_x = (this->b_x - this->a_x) / (this->n_x - 1);
+
+        this->a_y = 0;
+        this->b_y = 1;
+        this->h_y = (this->b_y - this->a_y) / (this->n_y - 1);
+
+        this->list_cond_2D << 0, 0, 1, 1;
+        this->list_val_cond_2D << 1.0, 3.0, 0.0, 0.0;
+      }
+
+    else if (this->sol_exacte == 2 && this->dimension == 2)
+      {
+        sol_exacte_activated = true;
+
+        this->m_sol = toml::find<double>(this->tomlfile, "2D", "sol_exacte2", "m");
+        const std::string m_str = std::to_string(this->m_sol);
+        const std::string k_str = std::to_string(this->k);
+
+        function_toml = "(2.0 * (" + m_str + "*pi)^2 - " + k_str + "^2) * sin(" + m_str + "*pi*x) * cos(" + m_str + "*pi*y) - (" + k_str + "^2)";
+        this->function_source = creer_fonction_exprtk(function_toml);
+
+        this->a_x = 0;
+        this->b_x = 1;
+        this->h_x = (this->b_x - this->a_x) / (this->n_x - 1);
+
+        this->a_y = 0;
+        this->b_y = 1;
+        this->h_y = (this->b_y - this->a_y) / (this->n_y - 1);
+
+        this->list_cond_2D << 0, 0, 0, 0;
+        this->list_val_cond_2D << 0.0, 0.0, 0.0, 0.0;
+      }
     
     else
     {
@@ -138,11 +193,24 @@ void Parameters::read_from_file( const std::string & filename )
       function_toml = toml::find<std::string>(this->tomlfile, "function_source");
       this->function_source = creer_fonction_exprtk(function_toml);
 
-      this->list_cond_1D = get_VectorXd_from_toml( this->tomlfile, "list_cond_1D" );
-      this->list_val_cond_1D = get_VectorXd_from_toml( this->tomlfile, "list_val_cond_1D" );
+      this->list_cond_1D = get_VectorXd_from_toml_int( this->tomlfile, "list_cond_1D" );
+      this->list_val_cond_1D = get_VectorXd_from_toml_double( this->tomlfile, "list_val_cond_1D" );
+
+      this->list_cond_2D = get_VectorXd_from_toml_int( this->tomlfile, "list_cond_2D" );
+      this->list_val_cond_2D = get_VectorXd_from_toml_double( this->tomlfile, "list_val_cond_2D" );
+
+      this->list_cond_3D = get_VectorXd_from_toml_int( this->tomlfile, "list_cond_3D" );
+      this->list_val_cond_3D = get_VectorXd_from_toml_double( this->tomlfile, "list_val_cond_3D" );
     }
-  
-        
+
+    
+    //*************************************************************************
+
+
+    if (this->sol_exacte_activated == true){ this->mode_perf = toml::find<bool>(this->tomlfile, "mode_perf"); }
+    this->step_perf = toml::find<int>(this->tomlfile, "step_perf");
+
+    if (this->mode_perf == true){this->debug = false;}
     if (this->output != "") { this->save_output = true; }
 }
 
@@ -155,6 +223,9 @@ void Parameters::print( std::ostream & output ) const
     output << "# Nombre max d'itérations : " << this->n_iter_max << std::endl;
     output << "# Tolérance des méthodes itératives : " << this->tol << std::endl;
     output << "# Nombre d'onde k : " << this->k << std::endl;
+    output << "# Type d'algo : " << this->algo_type << std::endl;
+    output << "# Type de préconditionneur : " << this->precond_type << std::endl;
+    output << "# Solution exacte utilisée : " << this->sol_exacte_activated << std::endl;
     
     if (this->save_output) {
         output << "# Fichier de sortie : " << this->output << std::endl;
