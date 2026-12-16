@@ -1,11 +1,13 @@
 set terminal qt enhanced size 800,600
-set autoscale x
+set pm3dset autoscale x
 set autoscale y
+set autoscale z
 set xlabel "x"
-set ylabel "u(x)"
+set ylabel "y"
+set zlabel "u(x,y)"
 set grid
-plot "results/test.dat" using 1:2 with lines lw 1.5 title "Solution approchée"
+splot "results/test.dat" using 1:2:3 with lines lw 1.5 title "Solution approchée"
 
-replot "results/test.dat" using 1:3 with lines lw 1.5 title "Solution exacte"
+splot "results/test.dat" using 1:2:4 with lines lw 1.5 title "Solution exacte"
 
 pause -1

@@ -4,7 +4,7 @@ set autoscale y
 set xlabel "x"
 set ylabel "Résidu"
 set grid
-plot "results/test.dat" using 5:4 with lines lw 1.5 title "Résidu"
+plot "results/test.dat" using 6:5 with lines lw 1.5 title "Résidu"
 
 set logscale xy
 pause -1

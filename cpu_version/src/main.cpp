@@ -104,5 +104,7 @@ int main( int argc, char ** argv )
   if (params.save_output && params.dimension == 2 && params.mode_perf == false){file_create2(X, params, helm_system, list_residu);}
   
   if (params.save_output && params.dimension == 1 && params.mode_perf == false){gpcreate1(params);}
+  if (params.save_output && params.dimension == 2 && params.mode_perf == false){gpcreate2(params);}
+  
   
 }

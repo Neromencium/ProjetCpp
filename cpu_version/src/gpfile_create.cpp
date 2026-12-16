@@ -104,17 +104,21 @@ void gpcreate2(const Parameters & params){
   std::ofstream gp_file_res("gnuplot_script/res_trace_" + file_name + ".gp");
 
   if (gp_file_sol.is_open()) {
+
     gp_file_sol << "set terminal qt enhanced size 800,600\n";
+    gp_file_sol << "set pm3d";
     gp_file_sol << "set autoscale x\n";
     gp_file_sol << "set autoscale y\n";
+    gp_file_sol << "set autoscale z\n";
     gp_file_sol << "set xlabel \"x\"\n";
-    gp_file_sol << "set ylabel \"u(x)\"\n";
+    gp_file_sol << "set ylabel \"y\"\n";
+    gp_file_sol << "set zlabel \"u(x,y)\"\n";
     gp_file_sol << "set grid\n";
 
-    gp_file_sol << "plot \"" << data_filename << "\" using 1:2 with lines lw 1.5 title \"Solution approchée\"\n\n";
+    gp_file_sol << "splot \"" << data_filename << "\" using 1:2:3 with lines lw 1.5 title \"Solution approchée\"\n\n";
     if (params.sol_exacte_activated)
       {
-        gp_file_sol << "replot \"" << data_filename << "\" using 1:3 with lines lw 1.5 title \"Solution exacte\"\n\n";
+        gp_file_sol << "splot \"" << data_filename << "\" using 1:2:4 with lines lw 1.5 title \"Solution exacte\"\n\n";
       }
 
     gp_file_sol << "pause -1";
