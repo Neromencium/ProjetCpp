@@ -1,3 +1,0 @@
-/net/netud/l/arebiteau/TPCpp/ProjetCpp/cpu_version/CMakeFiles/exec_Debug.dir
-/net/netud/l/arebiteau/TPCpp/ProjetCpp/cpu_version/CMakeFiles/edit_cache.dir
-/net/netud/l/arebiteau/TPCpp/ProjetCpp/cpu_version/CMakeFiles/rebuild_cache.dir
