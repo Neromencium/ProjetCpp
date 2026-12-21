@@ -33,7 +33,7 @@ file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/../gnuplot_script")
 
 #set( LIBRARY_PATH_EIGEN "${CMAKE_BINARY_DIR}/../_deps" )
 set( LIBRARY_PATH_TOML "${CMAKE_BINARY_DIR}/../_deps" )
-message(STATUS "PATH_LIBRARY_TOML = ${PATH_LIBRARY_TOML}")
+
 
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/../build")
@@ -52,3 +52,5 @@ target_include_directories(${TARGET_NAME} PRIVATE
   "${eigen_SOURCE_DIR}"
   "${LIBRARY_PATH_TOML}"
 )
+
+message(STATUS "------------------------------------PATH_LIBRARY_TOML = ${PATH_LIBRARY_TOML}")
