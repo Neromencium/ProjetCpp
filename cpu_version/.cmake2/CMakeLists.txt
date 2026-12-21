@@ -30,6 +30,13 @@ file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/../build")
 file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/../results")
 file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/../gnuplot_script")
 
+file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/include_compat")
+file(CREATE_LINK "${toml11_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/include_compat/toml11" SYMBOLIC)
+
+target_include_directories(${TARGET_NAME} PRIVATE
+  "${CMAKE_BINARY_DIR}/include_compat"
+)
+
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/../build")
 set(CMAKE_BUILD_TYPE "Release" CACHE STRING "" FORCE)
 set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG -Wall")
