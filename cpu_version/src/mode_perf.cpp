@@ -5,6 +5,47 @@
 #include "mode_perf.h"
 
 
+double estimate_cond_spd(const Eigen::SparseMatrix<double>& A) {
+  const int n = static_cast<int>(A.rows());
+  if (n == 0) return 0.0;
+
+  // Norme 1 de A : max_j sum_i |A_ij|
+  double norm1_A = 0.0;
+  for (int k = 0; k < A.outerSize(); ++k) {
+    double col_sum = 0.0;
+    for (Eigen::SparseMatrix<double>::InnerIterator it(A, k); it; ++it) {
+      col_sum += std::abs(it.value());
+    }
+    norm1_A = std::max(norm1_A, col_sum);
+  }
+
+  // Factorisation creuse une seule fois
+  Eigen::SimplicialLDLT<Eigen::SparseMatrix<double>> solver;
+  solver.compute(A);
+  if (solver.info() != Eigen::Success) return -1.0;
+
+  // Estimation de ||A^{-1}||_1 sur quelques vecteurs probes
+  double norm1_invA_est = 0.0;
+  Eigen::VectorXd b = Eigen::VectorXd::Ones(n) / std::sqrt(static_cast<double>(n));
+  Eigen::VectorXd x = solver.solve(b);
+  if (solver.info() != Eigen::Success) return -1.0;
+  norm1_invA_est = std::max(norm1_invA_est, x.lpNorm<1>() / b.lpNorm<1>());
+
+  for (int idx : {0, n / 2, n - 1}) {
+    if (idx >= 0 && idx < n) {
+      Eigen::VectorXd e = Eigen::VectorXd::Zero(n);
+      e(idx) = 1.0;
+      Eigen::VectorXd y = solver.solve(e);
+      if (solver.info() == Eigen::Success) {
+        norm1_invA_est = std::max(norm1_invA_est, y.lpNorm<1>());
+      }
+    }
+  }
+
+  return norm1_A * norm1_invA_est;
+}
+
+
 
 void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * source_term, AlgoIteratif * algo )
 {
@@ -40,7 +81,9 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
       auto duree = std::chrono::duration<double>(fin - debut);
       double secondes = duree.count();
       
-      std::cout << "Temps d'exécution pour n = " << params.list_n_perf(i) << " : t = " << secondes << std::endl;
+      std::cout << "Temps d'exécution pour n = " << params.list_n_perf(i) << " : t = " << secondes
+		<< " avec conditionnement de la matrice A : " << estimate_cond_spd(helm_system->mat_A)  << std::endl;
+      
       list_time.push_back(secondes);
       
     }
