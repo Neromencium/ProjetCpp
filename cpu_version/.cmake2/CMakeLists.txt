@@ -53,4 +53,4 @@ target_include_directories(${TARGET_NAME} PRIVATE
   "${LIBRARY_PATH_TOML}"
 )
 
-message(STATUS "------------------------------------PATH_LIBRARY_TOML = ${PATH_LIBRARY_TOML}")
+message(STATUS "------------------------------------PATH_LIBRARY_TOML = ${LIBRARY_PATH_TOML}")
