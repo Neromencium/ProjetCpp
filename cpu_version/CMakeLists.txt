@@ -13,6 +13,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)      # Disable compiler extensions (e.g., GNU exte
 set( LIBRARY_PATH_EIGEN "~/libraries/eigen/" )
 set( LIBRARY_PATH_TOML "~/libraries/toml/" )
 
+#Création des répertoires indispensables s'il ne sont pas déjà présents
+file(MAKE_DIRECTORY "build/")
+file(MAKE_DIRECTORY "results/")
+file(MAKE_DIRECTORY "gnuplot_script")
+
 # Le répertoire dans lequel sont mis les exécutables
 set( CMAKE_RUNTIME_OUTPUT_DIRECTORY "build/" )
 
@@ -31,8 +36,8 @@ set( CMAKE_SKIP_INSTALL_RULES True )
 # Options spécifiques à ce projet.
 
 # Décommentez la ligne que vous souhaitez, puis recompilez.
-set( CMAKE_BUILD_TYPE "Debug" )
-#set( CMAKE_BUILD_TYPE "Release" )
+#set( CMAKE_BUILD_TYPE "Debug" )
+set( CMAKE_BUILD_TYPE "Release" )
 
 # Nom de l'exécutable qui sera créé dans le répertoire "build/".
 # Nous ajoutons "Debug" ou "Release" au nom de l'exécutable afin de facilement les différencier.
@@ -49,6 +54,7 @@ add_executable( ${TARGET_NAME} ${PROJECT_COMPILATION_FILE_LIST} )
 
 # Ajoute les répertoires des bibliothèques liées, ici Eigen et toML.
 target_include_directories( ${TARGET_NAME} PUBLIC "${LIBRARY_PATH_EIGEN}" "${LIBRARY_PATH_TOML}" )
+
 
 # Fin des options spécifiques à ce projet.
 ##################
