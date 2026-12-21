@@ -20,7 +20,7 @@ set(TOML11_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(
   toml11
   GIT_REPOSITORY https://github.com/ToruNiina/toml11.git
-  GIT_TAG        v3.7.1
+  GIT_TAG        v4.0.0
   GIT_SHALLOW    TRUE
 )
 
