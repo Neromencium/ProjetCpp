@@ -32,7 +32,7 @@ file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/../gnuplot_script")
 
 
 #set( LIBRARY_PATH_EIGEN "${CMAKE_BINARY_DIR}/../_deps" )
-set( LIBRARY_PATH_TOML "${CMAKE_BINARY_DIR}/../_deps" )
+set( LIBRARY_PATH_TOML "${CMAKE_BINARY_DIR}/_deps" )
 
 
 
