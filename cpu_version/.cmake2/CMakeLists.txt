@@ -52,5 +52,3 @@ target_include_directories(${TARGET_NAME} PRIVATE
   "${eigen_SOURCE_DIR}"
   "${LIBRARY_PATH_TOML}"
 )
-
-message(STATUS "------------------------------------PATH_LIBRARY_TOML = ${LIBRARY_PATH_TOML}")
