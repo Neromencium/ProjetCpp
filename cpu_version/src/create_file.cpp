@@ -121,7 +121,7 @@ void file_create2(const Eigen::VectorXd & X, const Parameters & params, HelmSyst
                                                            << step << list_residu[row] << step << row << std::endl; }
                   else { file << xi << step << yj << step << X(row) << step << list_residu[row] << step << row << std::endl; }
                 }
-
+	      
               else
                 {
                   if ( params.sol_exacte_activated ){ file << xi << step << yj << step << X(row) << step << sol_exacte

@@ -55,7 +55,7 @@ public:
   Eigen::VectorXd list_val_cond_1D{2}, list_val_cond_2D{4}, list_val_cond_3D{6};
   
   bool mode_perf = false;
-  int step_perf = 1;
+  Eigen::VectorXi list_n_perf;
   
     
   // Construit les paramètres à partir du nom de fichier

@@ -1,0 +1,4 @@
+#include "parameters.h"
+
+void perf_study( const Parameters & params, const HelmSystem * helm_system, const SourceTerm * source_term, const Precond * precond,
+		 Eigen::VectorXd & X, std::vector<double> & list_residu );

@@ -174,7 +174,7 @@ double HelmSystem_2D::sol_exacte( const std::vector<double> & point, const Param
 
   else if (params.sol_exacte == 2)
   {
-    return std::cos(params.m_sol * params.PI * x) * std::sin(params.PI * params.m_sol * y);
+    return std::sin(params.m_sol * params.PI * x) * std::sin(params.PI * params.m_sol * y);
   }
 
   else {return 0;}

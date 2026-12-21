@@ -171,7 +171,7 @@ void Parameters::read_from_file( const std::string & filename )
         const std::string m_str = std::to_string(this->m_sol);
         const std::string k_str = std::to_string(this->k);
 
-        function_toml = "(2.0 * (" + m_str + "*pi)^2 - " + k_str + "^2) * sin(" + m_str + "*pi*x) * cos(" + m_str + "*pi*y) - (" + k_str + "^2)";
+        function_toml = "(2.0 * (" + m_str + "*pi)^2 - " + k_str + "^2) * sin(" + m_str + "*pi*x) * sin(" + m_str + "*pi*y)";
         this->function_source = creer_fonction_exprtk(function_toml);
 
         this->a_x = 0;
@@ -208,7 +208,7 @@ void Parameters::read_from_file( const std::string & filename )
 
 
     if (this->sol_exacte_activated == true){ this->mode_perf = toml::find<bool>(this->tomlfile, "mode_perf"); }
-    this->step_perf = toml::find<int>(this->tomlfile, "step_perf");
+    this->list_n_perf = get_VectorXd_from_toml_int( this->tomlfile, "list_n_perf");
 
     if (this->mode_perf == true){this->debug = false;}
     if (this->output != "") { this->save_output = true; }

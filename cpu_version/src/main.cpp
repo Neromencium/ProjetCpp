@@ -4,6 +4,7 @@
 #include "meth_res.h"
 #include "create_file.h"
 #include "gpfile_create.h"
+#include "mode_perf.h"
 
 #include <string>
 #include <Eigen/Dense>
@@ -55,21 +56,31 @@ int main( int argc, char ** argv )
   
 
   /*************************
-   * 3 - Calcul de la solution et de l'erreur finale (si il y a solution exacte)
+   * 3 - Calcul de la solution et de l'erreur finale (si il y a solution exacte) ou étude de performance
    *************************/
 
   std::vector<double> list_residu;
-  
-  Eigen::VectorXd X = Eigen::VectorXd::Random( (params.n_x - 2) *
-                                               (params.dimension > 1 ? params.n_y - 2 : 1) *
-                                               (params.dimension > 2 ? params.n_z - 2 : 1) );
+
+  Eigen::VectorXd X;
+	
+  if (params.mode_perf == false)
+    { 
+      X = Eigen::VectorXd::Random( (params.n_x - 2) *
+				   (params.dimension > 1 ? params.n_y - 2 : 1) *
+				   (params.dimension > 2 ? params.n_z - 2 : 1) );
  
-  algo->res_system( params, helm_system, source_term, precond, X, list_residu );
+      algo->res_system( params, helm_system, source_term, precond, X, list_residu );
+    }
 
+  else
+    {
+      perf_study(params, helm_system, source_term, algo);
+    }
 
+  
   //***************************************
 
-
+  /*
   if (params.sol_exacte_activated)
     {
     
@@ -85,16 +96,16 @@ int main( int argc, char ** argv )
             }  
           break;
 
-        case 2:/*
-                 int nx_in = params.n_x - 2 ;
-                 auto id = [nx_in](int i, int j) { return j * nx_in + i; };
-               */
+        case 2:
+	//int nx_in = params.n_x - 2 ;
+	//auto id = [nx_in](int i, int j) { return j * nx_in + i; };
+               
           break;
         }
 
       std::cout << "Erreur : " << err << std::endl;
     }
-
+*/
   
   /*************************
    * 4 - Enregistrement de la solution et de l'évolution du résidu
@@ -106,5 +117,6 @@ int main( int argc, char ** argv )
   if (params.save_output && params.dimension == 1 && params.mode_perf == false){gpcreate1(params);}
   if (params.save_output && params.dimension == 2 && params.mode_perf == false){gpcreate2(params);}
   
+  if (params.save_output && params.mode_perf == true){gpcreate_perf(params);}
   
 }

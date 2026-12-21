@@ -50,7 +50,7 @@ void Grad_Conj::res_system( const Parameters & params, const HelmSystem * helm_s
     while ( res_rel > params.tol && k <= params.n_iter_max )
     {  
       if (params.debug){ std::cout << res_rel << " " << k << std::endl; }
-      list_residu.push_back( res_rel );
+      if (params.mode_perf == false){ list_residu.push_back( res_rel ); }
       
       precond->apply_precond(helm_system->mat_A, r, z);
       rho = r.dot(z);
@@ -78,7 +78,7 @@ void Grad_Conj::res_system( const Parameters & params, const HelmSystem * helm_s
     }
 
     if (params.debug){ std::cout << res_rel << " " << k << std::endl; }
-    list_residu.push_back( res_rel );
+    if (params.mode_perf == false){ list_residu.push_back( res_rel ); }
   }
 }
 
@@ -136,8 +136,7 @@ void Gmres::res_system( const Parameters & params, const HelmSystem * helm_syste
       while( j <= m && k <= params.n_iter_max && std::abs(g(j-1)) / (source_term->vect_b.norm()) > params.tol )
         {
           if (params.debug){ std::cout << res_rel << " " << k << std::endl; }
-          list_residu.push_back( res_rel );
-          k = k+1;
+          if (params.mode_perf == false){ list_residu.push_back( res_rel ); }
 
           precond->apply_precond(helm_system->mat_A, list_v[j-1], z);
           list_z.push_back(z);
@@ -179,6 +178,7 @@ void Gmres::res_system( const Parameters & params, const HelmSystem * helm_syste
           g(j) = list_s[j-1] * g(j-1);
           g(j-1) = list_c[j-1] * g(j-1);
 
+	  k = k+1;
           j += 1;
         }
 
@@ -197,6 +197,6 @@ void Gmres::res_system( const Parameters & params, const HelmSystem * helm_syste
     }
 
     if (params.debug){ std::cout << res_rel << " " << k << std::endl; }
-    list_residu.push_back( res_rel );
+    if (params.mode_perf == false){ list_residu.push_back( res_rel ); }
   }
 }
