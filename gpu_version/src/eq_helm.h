@@ -2,8 +2,17 @@
 #define _EQ_HELM_H
 
 #include "parameters.h"
-#include <Eigen/Sparse>
+#include <Kokkos_Core.hpp>
+#include <KokkosSparse_CrsMatrix.hpp>
 #include <iostream>
+
+
+using CrsMatrixType = KokkosSparse::CrsMatrix<
+    double,
+    int,
+    Kokkos::DefaultExecutionSpace,
+    void,
+    int>;
 
 
 class HelmSystem
@@ -12,7 +21,7 @@ class HelmSystem
   virtual ~HelmSystem() {}
 
   virtual void create_A( const Parameters & params ) = 0;
-  Eigen::SparseMatrix<double, Eigen::RowMajor> mat_A;
+  CrsMatrixType mat_A;
 
   virtual double sol_exacte( const std::vector<double> & point, const Parameters & params ) = 0; 
 };
@@ -25,7 +34,7 @@ HelmSystem * get_helm_system( const Parameters & params );
 
 
 // Fonction la symétrie d'une matrice
-bool isSymmetric(const Eigen::SparseMatrix<double>& mat, double tol);
+bool isSymmetric(const CrsMatrixTypr & mat, double tol);
 
 
 /**********************

@@ -8,7 +8,6 @@
 
 #include <string>
 #include <iostream>
-#include <Eigen/Dense>
 #include <toml11/single_include/toml.hpp>
 
 class Parameters
@@ -51,11 +50,11 @@ public:
   double h_z;
   std::vector<double> list_z;
 
-  Eigen::VectorXi list_cond_1D{2}, list_cond_2D{4}, list_cond_3D{6};  
-  Eigen::VectorXd list_val_cond_1D{2}, list_val_cond_2D{4}, list_val_cond_3D{6};
+  std::vector<int> list_cond_1D{2}, list_cond_2D{4}, list_cond_3D{6};  
+  std::vector<double> list_val_cond_1D{2}, list_val_cond_2D{4}, list_val_cond_3D{6};
   
   bool mode_perf = false;
-  Eigen::VectorXi list_n_perf;
+  std::vector<int> list_n_perf;
   
     
   // Construit les paramètres à partir du nom de fichier

@@ -8,25 +8,6 @@
 #include <memory>
 
 
-Eigen::VectorXi get_VectorXd_from_toml_int( const toml::value & tomlfile, const std::string & name )
-{
-    std::vector<int> vec = toml::find<std::vector<int>>(tomlfile, name);
-    const Eigen::VectorXi result = Eigen::Map<Eigen::VectorXi>(vec.data(), vec.size());
-    return result;
-}
-
-
-Eigen::VectorXd get_VectorXd_from_toml_double( const toml::value & tomlfile, const std::string & name )
-{
-    std::vector<double> vec = toml::find<std::vector<double>>(tomlfile, name);
-    const Eigen::VectorXd result = Eigen::Map<Eigen::VectorXd>(vec.data(), vec.size());
-    return result;
-}
-
-
-//********************************************************************************************************************************
-
-
 using Func3D = std::function<double(double, double, double)>;
 
 Func3D creer_fonction_exprtk(const std::string& formule) {
@@ -193,14 +174,14 @@ void Parameters::read_from_file( const std::string & filename )
       function_toml = toml::find<std::string>(this->tomlfile, "function_source");
       this->function_source = creer_fonction_exprtk(function_toml);
 
-      this->list_cond_1D = get_VectorXd_from_toml_int( this->tomlfile, "list_cond_1D" );
-      this->list_val_cond_1D = get_VectorXd_from_toml_double( this->tomlfile, "list_val_cond_1D" );
+      this->list_cond_1D = toml::find<std::vector<int>>( this->tomlfile, "list_cond_1D" );
+      this->list_val_cond_1D = toml::find<std::vector<double>>( this->tomlfile, "list_val_cond_1D" );
 
-      this->list_cond_2D = get_VectorXd_from_toml_int( this->tomlfile, "list_cond_2D" );
-      this->list_val_cond_2D = get_VectorXd_from_toml_double( this->tomlfile, "list_val_cond_2D" );
+      this->list_cond_2D = toml::find<std::vector<int>>( this->tomlfile, "list_cond_2D" );
+      this->list_val_cond_2D = toml::find<std::vector<double>>( this->tomlfile, "list_val_cond_2D" );
 
-      this->list_cond_3D = get_VectorXd_from_toml_int( this->tomlfile, "list_cond_3D" );
-      this->list_val_cond_3D = get_VectorXd_from_toml_double( this->tomlfile, "list_val_cond_3D" );
+      this->list_cond_3D = toml::find<std::vector<int>>( this->tomlfile, "list_cond_3D" );
+      this->list_val_cond_3D = toml::find<std::vector<double>>( this->tomlfile, "list_val_cond_3D" );
     }
 
     
@@ -208,7 +189,7 @@ void Parameters::read_from_file( const std::string & filename )
 
 
     if (this->sol_exacte_activated == true){ this->mode_perf = toml::find<bool>(this->tomlfile, "mode_perf"); }
-    this->list_n_perf = get_VectorXd_from_toml_int( this->tomlfile, "list_n_perf");
+    this->list_n_perf = toml::find<std::vector<int>>( this->tomlfile, "list_n_perf");
 
     if (this->mode_perf == true){this->debug = false;}
     if (this->output != "") { this->save_output = true; }

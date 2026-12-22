@@ -50,4 +50,7 @@ target_include_directories(${TARGET_NAME} PRIVATE
   "${LIBRARY_PATH_TOML}"
 )
 
-target_link_libraries(${TARGET_NAME} PRIVATE Kokkos::kokkos)
+target_link_libraries(${TARGET_NAME} PRIVATE 
+    Kokkos::kokkos 
+    Kokkos::kokkoskernels
+)
