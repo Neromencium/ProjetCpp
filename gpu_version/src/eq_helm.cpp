@@ -1,6 +1,5 @@
 #include "eq_helm.h"
 #include <cmath>
-#include <Eigen/Sparse>
 #include <iostream>
 
 
