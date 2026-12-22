@@ -9,6 +9,7 @@
 #include <string>
 #include <iostream>
 #include <toml11/single_include/toml.hpp>
+#include <functional>
 
 class Parameters
 {
