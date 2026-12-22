@@ -25,7 +25,16 @@ FetchContent_Declare(
   GIT_SHALLOW    TRUE
 )
 
-FetchContent_MakeAvailable(kokkos toml11)
+set(KokkosKernels_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+  kokkoskernels
+  GIT_REPOSITORY https://github.com/kokkos/kokkos-kernels.git
+  GIT_TAG        5.3.1
+  GIT_SHALLOW    TRUE
+)
+
+FetchContent_MakeAvailable(kokkos kokkoskernels toml11)
+
 
 file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/build")
 file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/results")

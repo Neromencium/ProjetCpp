@@ -191,6 +191,7 @@ void HelmSystem_2D::create_A(const Parameters & params) {
   auto id = [nx_in](int i, int j) { return j * nx_in + i; };
 
   // 1. Compter le nombre exact d'éléments non nuls (nnz)
+  // On résonne sur la grille de l'espace avec i et j
   int nnz = 0;
   for (int j = 0; j < ny_in; ++j) {
     for (int i = 0; i < nx_in; ++i) {
