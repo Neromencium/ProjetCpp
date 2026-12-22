@@ -12,6 +12,10 @@ int main(int argc, char* argv[]) {
 
   std::ofstream file;
   file = std::ofstream( "results/test.dat" );
+
+  file << "test";
+
+  file.close();
   
   return 0;
 }
