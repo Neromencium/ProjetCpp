@@ -138,7 +138,7 @@ template <typename MatrixType>
 struct TriSolverSpTRSV {
   using HandleType = KokkosKernels::Experimental::KokkosKernelsHandle<
       typename MatrixType::size_type, typename MatrixType::ordinal_type,
-      typename MatrixType::scalar_type, typename MatrixType::execution_space,
+      typename MatrixType::value_type, typename MatrixType::execution_space,
       typename MatrixType::memory_space, typename MatrixType::memory_space>;
 
   MatrixType mat;

@@ -10,10 +10,12 @@ using RowMap = typename CrsMatrixType::row_map_type::non_const_type;
 using ColIdx = typename CrsMatrixType::index_type::non_const_type;
 using Values = typename CrsMatrixType::values_type::non_const_type;
 
+
 CrsMatrixType build_crs(const char* name, int rows, int cols,
                         const std::vector<int>& row_ptr,
                         const std::vector<int>& col_idx,
                         const std::vector<double>& vals) {
+  
   const int nnz = static_cast<int>(vals.size());
   RowMap d_r(name + std::string("_r"), rows + 1);
   ColIdx d_c(name + std::string("_c"), nnz);
@@ -35,6 +37,7 @@ CrsMatrixType build_crs(const char* name, int rows, int cols,
   return CrsMatrixType(name, rows, cols, nnz, d_v, d_r, d_c);
 }
 
+  
 CrsMatrixType extract_tri(const CrsMatrixType& A, bool lower) {
   const int N = static_cast<int>(A.numRows());
   if (N <= 0) return CrsMatrixType();
@@ -58,6 +61,7 @@ CrsMatrixType extract_tri(const CrsMatrixType& A, bool lower) {
   return build_crs(lower ? "L_gs" : "U_gs", N, N, row_ptr, col_idx, vals);
 }
 
+  
 CrsMatrixType transpose_crs(const CrsMatrixType& M) {
   const int rows = static_cast<int>(M.numRows());
   const int cols = static_cast<int>(M.numCols());
@@ -85,6 +89,7 @@ CrsMatrixType transpose_crs(const CrsMatrixType& M) {
   }
   return build_crs("L_T", cols, rows, row_ptr, col_T, val_T);
 }
+  
 
 VectorType extract_diag(const CrsMatrixType& A) {
   const int N = static_cast<int>(A.numRows());
