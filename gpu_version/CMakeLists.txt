@@ -1,70 +1,52 @@
-##################
-# Début de l'en-tête.
-# Normalement, vous n'aurez jamais rien à modifier dans cette partie.
-cmake_minimum_required( VERSION 3.5 ) # For older versions
-#cmake_minimum_required( VERSION 4.0 )
+cmake_minimum_required(VERSION 3.16)
 
-project( EMM7_PROG1_TP3 VERSION 2026 )
+project(EMM7_PROG1_TP3 VERSION 2026)
 
-set(CMAKE_CXX_STANDARD 17)       # C++17
-set(CMAKE_CXX_STANDARD_REQUIRED ON)  # Enforce standard
-set(CMAKE_CXX_EXTENSIONS OFF)      # Disable compiler extensions (e.g., GNU extensions)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-set( LIBRARY_PATH_EIGEN "~/libraries/eigen/" )
-set( LIBRARY_PATH_TOML "~/libraries/toml/" )
+include(FetchContent)
+set(FETCHCONTENT_QUIET OFF)
 
-#Création des répertoires indispensables s'il ne sont pas déjà présents
-file(MAKE_DIRECTORY "build/")
-file(MAKE_DIRECTORY "results/")
-file(MAKE_DIRECTORY "gnuplot_script")
+set(Kokkos_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+  kokkos
+  GIT_REPOSITORY https://github.com/kokkos/kokkos.git
+  GIT_TAG        5.3.1
+  GIT_SHALLOW    TRUE
+)
 
-# Le répertoire dans lequel sont mis les exécutables
-set( CMAKE_RUNTIME_OUTPUT_DIRECTORY "build/" )
+set(TOML11_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+  toml11
+  GIT_REPOSITORY https://github.com/ToruNiina/toml11.git
+  GIT_TAG        v4.0.0
+  GIT_SHALLOW    TRUE
+)
 
-# Spécifie les options passées au compilateur. Ici : l'optimisation du code binaire et les warnings.
-set( CMAKE_CXX_FLAGS "-Wall" )
-# set( CMAKE_CXX_FLAGS_DEBUG "-g" ) # Les paramètres par défaut en "debug": décommentez si vous voulez les changer
-# set( CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG" ) # Les paramètres par défaut en "release": décommentez si vous voulez les changer
+FetchContent_MakeAvailable(kokkos toml11)
 
-# Options diverses de Cmake, à ne pas modifier.
-set( CMAKE_SKIP_INSTALL_RULES True )
+file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/../build")
+file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/../results")
+file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/../gnuplot_script")
 
-# Fin de l'en-tête
-##################
+set(LIBRARY_PATH_TOML "${CMAKE_BINARY_DIR}/_deps")
 
-##################
-# Options spécifiques à ce projet.
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/../build")
+set(CMAKE_BUILD_TYPE "Release" CACHE STRING "" FORCE)
+set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG -Wall")
 
-# Décommentez la ligne que vous souhaitez, puis recompilez.
-#set( CMAKE_BUILD_TYPE "Debug" )
-set( CMAKE_BUILD_TYPE "Release" )
+file(GLOB PROJECT_COMPILATION_FILE_LIST
+  "${CMAKE_SOURCE_DIR}/../src/*.cpp"
+)
 
-# Nom de l'exécutable qui sera créé dans le répertoire "build/".
-# Nous ajoutons "Debug" ou "Release" au nom de l'exécutable afin de facilement les différencier.
-# N'oubliez pas d'exécuter le fichier binaire correspondant que vous souhaitez !
-set( TARGET_NAME "exec_${CMAKE_BUILD_TYPE}" )
+set(TARGET_NAME "exec_${CMAKE_BUILD_TYPE}")
+add_executable(${TARGET_NAME} ${PROJECT_COMPILATION_FILE_LIST})
 
-# Recherche automatique de tous les fichiers '.cpp' du répertoire. => PROJECT_COMPILATION_FILE_LIST
-FILE( GLOB PROJECT_COMPILATION_FILE_LIST "src/*.cpp" )
-# Ou bien : liste *exhaustive* des fichiers à compiler.
-# set( PROJECT_COMPILATION_FILE_LIST src/main.cpp src/Parameters.cpp src/OdeSystem.cpp src/TimeScheme.cpp )
+target_include_directories(${TARGET_NAME} PRIVATE
+  "${CMAKE_SOURCE_DIR}/../src"
+  "${LIBRARY_PATH_TOML}"
+)
 
-# Précise que l'exécutable sera à assembler avec ces fichiers compilés.
-add_executable( ${TARGET_NAME} ${PROJECT_COMPILATION_FILE_LIST} )
-
-# Ajoute les répertoires des bibliothèques liées, ici Eigen et toML.
-target_include_directories( ${TARGET_NAME} PUBLIC "${LIBRARY_PATH_EIGEN}" "${LIBRARY_PATH_TOML}" )
-
-
-# Fin des options spécifiques à ce projet.
-##################
-
-#################
-## Rappels et notes
-#
-# - Pour générer le fichier 'Makefile', lancez "cmake .".
-# - Pour compiler votre code, lancez simplement "make".
-# - Pour compiler votre code sur plusieurs process en parallèle, lancez "make -j 2" (pour 2 process, ou plus !).
-# - Pour voir en détail les commandes de compilations qu'exécute "make", lancez "make VERBOSE=1".
-# - Pour nettoyer votre répertoire de compilation, lancez "make clean".
-#################
+target_link_libraries(${TARGET_NAME} PRIVATE Kokkos::kokkos)
