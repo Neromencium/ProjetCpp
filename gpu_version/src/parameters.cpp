@@ -117,8 +117,8 @@ void Parameters::read_from_file( const std::string & filename )
       this->b_x = 1;
       this->h_x = (this->b_x - this->a_x) / (this->n_x - 1);
       
-      this->list_cond_1D << 0, 0;
-      this->list_val_cond_1D << 0.0, 0.0;
+      this->list_cond_1D = { 0, 0 };
+      this->list_val_cond_1D = { 0.0, 0.0 };
     }
 
     else if (this->sol_exacte == 1 && this->dimension == 2)
@@ -140,8 +140,8 @@ void Parameters::read_from_file( const std::string & filename )
         this->b_y = 1;
         this->h_y = (this->b_y - this->a_y) / (this->n_y - 1);
 
-        this->list_cond_2D << 0, 0, 1, 1;
-        this->list_val_cond_2D << 1.0, 3.0, 0.0, 0.0;
+        this->list_cond_2D = { 0, 0, 1, 1 };
+        this->list_val_cond_2D = { 1.0, 3.0, 0.0, 0.0 };
       }
 
     else if (this->sol_exacte == 2 && this->dimension == 2)
@@ -163,8 +163,8 @@ void Parameters::read_from_file( const std::string & filename )
         this->b_y = 1;
         this->h_y = (this->b_y - this->a_y) / (this->n_y - 1);
 
-        this->list_cond_2D << 0, 0, 0, 0;
-        this->list_val_cond_2D << 0.0, 0.0, 0.0, 0.0;
+        this->list_cond_2D = { 0, 0, 0, 0 };
+        this->list_val_cond_2D = { 0.0, 0.0, 0.0, 0.0 };
       }
     
     else
