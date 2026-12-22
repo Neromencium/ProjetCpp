@@ -11,7 +11,7 @@ int main(int argc, char* argv[]) {
   Kokkos::finalize();
 
   std::ofstream file;
-  file = std::ofstream( "results/" + "test.dat" );
+  file = std::ofstream( "results/test.dat" );
   
   return 0;
 }
