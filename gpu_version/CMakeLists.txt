@@ -27,13 +27,13 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(kokkos toml11)
 
-file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/../build")
-file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/../results")
-file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/../gnuplot_script")
+file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/build")
+file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/results")
+file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/gnuplot_script")
 
 set(LIBRARY_PATH_TOML "${CMAKE_BINARY_DIR}/_deps")
 
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/../build")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/build")
 set(CMAKE_BUILD_TYPE "Release" CACHE STRING "" FORCE)
 set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG -Wall")
 
@@ -45,7 +45,7 @@ set(TARGET_NAME "exec_${CMAKE_BUILD_TYPE}")
 add_executable(${TARGET_NAME} ${PROJECT_COMPILATION_FILE_LIST})
 
 target_include_directories(${TARGET_NAME} PRIVATE
-  "${CMAKE_SOURCE_DIR}/../src"
+  "${CMAKE_SOURCE_DIR}/src"
   "${LIBRARY_PATH_TOML}"
 )
 
