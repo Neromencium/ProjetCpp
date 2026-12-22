@@ -34,7 +34,7 @@ HelmSystem * get_helm_system( const Parameters & params );
 
 
 // Fonction la symétrie d'une matrice
-bool isSymmetric(const CrsMatrixTypr & mat, double tol);
+bool isSymmetric(const CrsMatrixType & mat, double tol);
 
 
 /**********************
