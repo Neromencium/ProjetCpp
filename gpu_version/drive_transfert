@@ -1,0 +1,2 @@
+rclone copy "gdrive:Code C++/ProjetCpp/results" "results" --transfers=8 --checkers=8 --fast-list
+rclone copy "gdrive:Code C++/ProjetCpp/gnuplot_script" "gnuplot_script" --transfers=8 --checkers=8 --fast-list
