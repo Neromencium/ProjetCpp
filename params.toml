@@ -1,10 +1,10 @@
 a_x = 0.0
 b_x = 1.0
-n_x = 15
+n_x = 1000
 
 a_y = 0.0
 b_y = 1.0
-n_y = 15
+n_y = 1000
 
 a_z = 0.0
 b_z = 1.0
@@ -24,7 +24,7 @@ list_val_cond_3D = [1.0, 1.0, 0.0, 2.0, 3.0, 2.0]
 k = 1.0
 
 
-dimension = 1
+dimension = 2
 precond_type = 0
 algo_type = 0
 
@@ -34,7 +34,7 @@ restart = 100
 
 
 function_source = "sin(x) * x"
-sol_exacte = 1
+sol_exacte = 2
 
 
 mode_perf = false
