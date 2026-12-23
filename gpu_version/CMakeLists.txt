@@ -33,6 +33,10 @@ FetchContent_Declare(
   GIT_SHALLOW    TRUE
 )
 
+set(Kokkos_ENABLE_CUDA ON CACHE BOOL "" FORCE)
+set(Kokkos_ENABLE_CUDA_LAMBDA ON CACHE BOOL "" FORCE)
+set(Kokkos_ARCH_TURING75 ON CACHE BOOL "" FORCE)
+
 FetchContent_MakeAvailable(kokkos kokkoskernels toml11)
 
 
