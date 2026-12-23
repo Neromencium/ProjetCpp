@@ -24,9 +24,9 @@ list_val_cond_3D = [1.0, 1.0, 0.0, 2.0, 3.0, 2.0]
 k = 1.0
 
 
-dimension = 2
-precond_type = 2
-algo_type = 1
+dimension = 1
+precond_type = 0
+algo_type = 0
 
 tol = 1e-10
 n_iter_max = 1000
@@ -34,7 +34,7 @@ restart = 100
 
 
 function_source = "sin(x) * x"
-sol_exacte = 2
+sol_exacte = 1
 
 
 mode_perf = false
