@@ -37,7 +37,7 @@ function_source = "sin(x) * x"
 sol_exacte = 2
 
 
-mode_perf = true
+mode_perf = false
 list_n_perf = [10, 20, 30, 40, 50, 60]
 
 
