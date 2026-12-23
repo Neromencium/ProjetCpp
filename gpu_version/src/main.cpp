@@ -15,6 +15,16 @@
 
 
 
+template <typename MatrixType>
+void print_matrix_location(const MatrixType& A, const char* name = "mat_A") {
+  std::cout << "[" << name << "] "
+            << "exec_space = " << typename MatrixType::execution_space::name()
+            << ", mem_space = " << typename MatrixType::memory_space::name()
+            << ", row_map_mem = " << typename decltype(A.graph.row_map)::memory_space::name()
+            << ", values_mem = " << typename decltype(A.values)::memory_space::name()
+            << std::endl;
+}
+
 
 
 int main( int argc, char ** argv )
@@ -50,6 +60,7 @@ int main( int argc, char ** argv )
 
     HelmSystem * helm_system = get_helm_system( params );
     helm_system->create_A( params );
+    print_matrix_location( helm_system->mat_A);
 
     std::cout << "Matrice A symétrique ? (0 = non, 1 = oui) : " << isSymmetric( helm_system->mat_A, 1e-12 ) << std::endl;
 
