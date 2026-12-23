@@ -26,16 +26,16 @@ double norm1_vec(const VectorType& v) {
 }
 
 
-
 template <typename SolverType>
 double estimate_cond_spd(const CrsMatrixType& A,
                          SolverType& solver,
                          const Parameters& params,
                          const HelmSystem* helm_system,
+                         SourceTerm* source_term,
                          const Precond* precond) {
   const int n = static_cast<int>(A.numRows());
   const int m = static_cast<int>(A.numCols());
-  if (n == 0 || m == 0) return 0.0;
+  if (n == 0 || m == 0 || source_term == nullptr) return 0.0;
 
   // 1. Norme 1 de A : max_j sum_i |A_ij|
   Kokkos::View<double*, Kokkos::DefaultExecutionSpace> col_sums("col_sums", m);
@@ -62,11 +62,13 @@ double estimate_cond_spd(const CrsMatrixType& A,
     norm1_A = std::max(norm1_A, h_col_sums(j));
   }
 
+  // Sauvegarde du second membre d'origine pour le restaurer après les sondes
+  const VectorType saved_b = source_term->vect_b;
+
   // 2. Estimation de ||A^{-1}||_1 via quelques résolutions sondes avec le solveur Kokkos
   double norm1_invA_est = 0.0;
   std::vector<double> dummy_residu;
 
-  // Vecteur sonde uniforme normalisé en norme 2
   VectorType b("probe_b", n);
   const double inv_sqrt_n = 1.0 / std::sqrt(static_cast<double>(n));
   Kokkos::deep_copy(b, inv_sqrt_n);
@@ -74,16 +76,13 @@ double estimate_cond_spd(const CrsMatrixType& A,
   VectorType x("probe_x", n);
   Kokkos::deep_copy(x, 0.0);
 
-  SourceTerm probe_src;
-  probe_src.vect_b = b;
-
-  solver.res_system(params, helm_system, &probe_src, precond, x, dummy_residu);
+  source_term->vect_b = b;
+  solver.res_system(params, helm_system, source_term, precond, x, dummy_residu);
   const double b_norm1 = norm1_vec(b);
   if (b_norm1 > 0.0) {
     norm1_invA_est = std::max(norm1_invA_est, norm1_vec(x) / b_norm1);
   }
 
-  // Vecteurs canoniques e_idx aux extrémités et au milieu
   for (int idx : {0, n / 2, n - 1}) {
     if (idx >= 0 && idx < n) {
       VectorType e("probe_e", n);
@@ -93,17 +92,17 @@ double estimate_cond_spd(const CrsMatrixType& A,
       VectorType y("probe_y", n);
       Kokkos::deep_copy(y, 0.0);
 
-      SourceTerm e_src;
-      e_src.vect_b = e;
-
-      solver.res_system(params, helm_system, &e_src, precond, y, dummy_residu);
+      source_term->vect_b = e;
+      solver.res_system(params, helm_system, source_term, precond, y, dummy_residu);
       norm1_invA_est = std::max(norm1_invA_est, norm1_vec(y));
     }
   }
 
+  // Restauration de vect_b initial
+  source_term->vect_b = saved_b;
+
   return norm1_A * norm1_invA_est;
 }
-
 
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
