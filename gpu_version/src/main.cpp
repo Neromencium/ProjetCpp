@@ -18,10 +18,10 @@
 template <typename MatrixType>
 void print_matrix_location(const MatrixType& A, const char* name = "mat_A") {
   std::cout << "[" << name << "] "
-            << "exec_space = " << typename MatrixType::execution_space::name()
-            << ", mem_space = " << typename MatrixType::memory_space::name()
-            << ", row_map_mem = " << typename decltype(A.graph.row_map)::memory_space::name()
-            << ", values_mem = " << typename decltype(A.values)::memory_space::name()
+            << "exec_space = " << typename MatrixType::execution_space().name()
+            << ", mem_space = " << typename MatrixType::memory_space().name()
+            << ", row_map_mem = " << typename decltype(A.graph.row_map)::memory_space().name()
+            << ", values_mem = " << typename decltype(A.values)::memory_space().name()
             << std::endl;
 }
 
