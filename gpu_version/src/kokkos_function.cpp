@@ -207,70 +207,46 @@ CrsMatrixType transpose_crs(const CrsMatrixType& A){
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-VectorType solve_tri(const CrsMatrixType& A, const VectorType& b, int tri){
+VectorType solve_tri(const CrsMatrixType& A, const VectorType& b, int tri) {
+  if (tri != 0 && tri != 1) {
+    tri = 0;
+  }
 
-  if (tri != 0 && tri != 1){tri = 0;}
-
-  
   using scalar_type     = CrsMatrixType::value_type;
   using ordinal_type    = CrsMatrixType::ordinal_type;
   using size_type       = CrsMatrixType::size_type;
   using execution_space = CrsMatrixType::execution_space;
   using memory_space    = CrsMatrixType::memory_space;
- 
 
-  //////////////////////////
-  
-  using KernelHandle =
-    KokkosKernels::Experimental::KokkosKernelsHandle<
-      size_type,
-    ordinal_type,
-    scalar_type,
-    execution_space,
-    memory_space,
-    memory_space
-    >;
+  using KernelHandle = KokkosKernels::Experimental::KokkosKernelsHandle<
+      size_type, ordinal_type, scalar_type,
+      execution_space, memory_space, memory_space>;
 
   KernelHandle kh;
-
-  bool is_lower_tri;
-  if (tri == 0){is_lower_tri = true;}
-  else {is_lower_tri = false;}
+  const bool is_lower_tri = (tri == 0);
 
   kh.create_sptrsv_handle(
-			  KokkosSparse::Experimental::SPTRSVAlgorithm::SEQLVLSCHD_TP1,
-			  A.numRows(),
-			  is_lower_tri
-			  );
+      KokkosSparse::Experimental::SPTRSVAlgorithm::SEQLVLSCHD_TP1,
+      A.numRows(),
+      is_lower_tri);
 
-  //////////////////////////
-
-  KokkosSparse::Experimental::sptrsv_symbolic(
-					      &kh,
-					      A.graph.row_map,
-					      A.graph.entries,
-					      A.values
-					      );
+  KokkosSparse::sptrsv_symbolic(
+      &kh,
+      A.graph.row_map,
+      A.graph.entries,
+      A.values);
 
   Kokkos::fence();
 
   VectorType x("x", A.numRows());
 
-  //////////////////////////
-
-  KokkosSparse::Experimental::sptrsv_solve(
-					   &kh,
-					   A.graph.row_map,
-					   A.graph.entries,
-					   A.values,
-					   b,
-					   x
-					   );
+  KokkosSparse::sptrsv_solve(&kh, x, b);
 
   Kokkos::fence();
 
+  kh.destroy_sptrsv_handle();
+
   return x;
-  
 }
 
 
