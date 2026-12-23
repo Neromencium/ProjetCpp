@@ -3,7 +3,7 @@
 #include <cmath>
 
 #include <KokkosSparse_spmv.hpp>
-#include <KokkosBlas_axpby.hpp>
+#include <KokkosBlas1_axpby.hpp>
 #include "kokkos.function.h"
 
 
