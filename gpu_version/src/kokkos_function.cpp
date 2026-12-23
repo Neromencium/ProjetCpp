@@ -226,21 +226,27 @@ VectorType solve_tri(const CrsMatrixType& A, const VectorType& b, int tri) {
   const bool is_lower_tri = (tri == 0);
 
   kh.create_sptrsv_handle(
-      KokkosSparse::Experimental::SPTRSVAlgorithm::SEQLVLSCHD_TP1,
-      A.numRows(),
-      is_lower_tri);
+			  KokkosSparse::Experimental::SPTRSVAlgorithm::SEQLVLSCHD_TP1,
+			  A.numRows(),
+			  is_lower_tri);
 
   KokkosSparse::sptrsv_symbolic(
-      &kh,
-      A.graph.row_map,
-      A.graph.entries,
-      A.values);
+				&kh,
+				A.graph.row_map,
+				A.graph.entries,
+				A.values);
 
   Kokkos::fence();
 
   VectorType x("x", A.numRows());
 
-  KokkosSparse::sptrsv_solve(&kh, x, b);
+  KokkosSparse::sptrsv_solve(
+			     &kh,
+			     A.graph.row_map,
+			     A.graph.entries,
+			     A.values,
+			     b,
+			     x);
 
   Kokkos::fence();
 
