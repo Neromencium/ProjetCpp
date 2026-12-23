@@ -121,9 +121,9 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
   for (int i(0); i<params.list_n_perf.size(); i++)
     {
 
-      params.n_x = params.list_n_perf(i);
-      params.n_y = params.list_n_perf(i);
-      params.n_z = params.list_n_perf(i);
+      params.n_x = params.list_n_perf[i];
+      params.n_y = params.list_n_perf[i];
+      params.n_z = params.list_n_perf[i];
 
       params.h_x = (params.b_x - params.a_x) / (params.n_x - 1);
       params.h_y = (params.b_y - params.a_y) / (params.n_y - 1);
@@ -160,7 +160,7 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
 
       const double cond_est = estimate_cond_spd(helm_system->mat_A, *algo, params, helm_system, precond);
 
-      std::cout << "Temps d'exécution pour n = " << n_val
+      std::cout << "Temps d'exécution pour n = " << params.list_n_perf[i]
 		<< " : t = " << secondes
 		<< " avec conditionnement de la matrice A : " << cond_est
 		<< std::endl;
@@ -181,7 +181,7 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
     for (int i(0); i<params.list_n_perf.size(); i++)
       {
 
-	file << params.list_n_perf(i) << step << list_time[i] << std::endl;
+	file << params.list_n_perf[i] << step << list_time[i] << std::endl;
       
       }
 

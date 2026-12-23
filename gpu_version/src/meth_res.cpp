@@ -62,7 +62,7 @@ void Grad_Conj::res_system( const Parameters & params, const HelmSystem * helm_s
     (params.dimension > 1 ? params.n_y - 2 : 1) *
     (params.dimension > 2 ? params.n_z - 2 : 1) ;
 
-  double norm_b = norm2( (source_term->vect_b) )
+  double norm_b = norm2( (source_term->vect_b) );
     
   if ( norm_b == 0 ){X = VectorType("X", N);}
 
