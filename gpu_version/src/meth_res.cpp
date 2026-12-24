@@ -17,6 +17,14 @@ AlgoIteratif * get_algo( const Parameters & params )
     return new Gmres(params.restart);
   }
 
+  if (params.algo_type == 2) {
+    return new BiCGSTAB();
+  }
+
+  if (params.algo_type == 3) {
+    return new RBGS();
+  }
+
   else {
     std::cerr << " AlgoIteratif inconnu" << std::endl;
     exit(-2);
@@ -300,5 +308,281 @@ void Gmres::res_system(const Parameters & params,
   }
   if (!params.mode_perf) {
     list_residu.push_back(res_rel);
+  }
+}
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+void BiCGSTAB::res_system(const Parameters & params,
+                          const HelmSystem * helm_system,
+                          const SourceTerm * source_term,
+                          const Precond * precond,
+                          VectorType & X,
+                          std::vector<double> & list_residu) {
+  list_residu.clear();
+
+  const int N = (params.n_x - 2) *
+                (params.dimension > 1 ? params.n_y - 2 : 1) *
+                (params.dimension > 2 ? params.n_z - 2 : 1);
+
+  if (N <= 0 || helm_system == nullptr || source_term == nullptr) {
+    return;
+  }
+
+  const double norm_b = norm2(source_term->vect_b);
+  if (norm_b == 0.0) {
+    X = VectorType("X_zero", N);
+    Kokkos::deep_copy(X, 0.0);
+    if (!params.mode_perf) {
+      list_residu.push_back(0.0);
+    }
+    return;
+  }
+
+  if (X.extent(0) != static_cast<size_t>(N)) {
+    X = VectorType("X", N);
+    Kokkos::deep_copy(X, 0.0);
+  }
+
+  const auto & A = helm_system->mat_A;
+  const auto & b = source_term->vect_b;
+
+  // Pré-allocation unique des vecteurs sur l'espace mémoire de VectorType (GPU)
+  VectorType r("bicg_r", N);
+  VectorType r_0("bicg_r0", N);
+  VectorType p("bicg_p", N);
+  VectorType p_tild("bicg_p_tild", N);
+  VectorType v("bicg_v", N);
+  VectorType s("bicg_s", N);
+  VectorType s_tild("bicg_s_tild", N);
+  VectorType t("bicg_t", N);
+  VectorType tmp("bicg_tmp", N);
+
+  Kokkos::deep_copy(p_tild, 0.0);
+  Kokkos::deep_copy(s_tild, 0.0);
+
+  // r = b - A * X
+  Kokkos::deep_copy(r, b);
+  KokkosSparse::spmv("N", -1.0, A, X, 1.0, r);
+
+  Kokkos::deep_copy(r_0, r);
+  Kokkos::deep_copy(p, r);
+
+  double rho = dot_product(r_0, r);
+  double res_rel = norm2(r) / norm_b;
+  int k = 0;
+
+  while (res_rel > params.tol && k <= params.n_iter_max) {
+    if (params.debug) {
+      std::cout << res_rel << " " << k << std::endl;
+    }
+    if (!params.mode_perf) {
+      list_residu.push_back(res_rel);
+    }
+
+    // p_tild = M^{-1} p
+    if (precond != nullptr) {
+      precond->apply_precond(A, p, p_tild);
+    } else {
+      Kokkos::deep_copy(p_tild, p);
+    }
+
+    // v = A * p_tild
+    KokkosSparse::spmv("N", 1.0, A, p_tild, 0.0, v);
+
+    const double r0_dot_v = dot_product(r_0, v);
+    if (r0_dot_v == 0.0 || !std::isfinite(r0_dot_v)) {
+      break;
+    }
+    const double alpha = rho / r0_dot_v;
+
+    // s = r - alpha * v
+    Kokkos::deep_copy(s, r);
+    KokkosBlas::axpby(-alpha, v, 1.0, s);
+
+    // s_tild = M^{-1} s
+    if (precond != nullptr) {
+      precond->apply_precond(A, s, s_tild);
+    } else {
+      Kokkos::deep_copy(s_tild, s);
+    }
+
+    // t = A * s_tild
+    KokkosSparse::spmv("N", 1.0, A, s_tild, 0.0, t);
+
+    const double t_dot_t = dot_product(t, t);
+    if (t_dot_t == 0.0 || !std::isfinite(t_dot_t)) {
+      break;
+    }
+    const double omega = dot_product(t, s) / t_dot_t;
+    if (omega == 0.0 || !std::isfinite(omega)) {
+      break;
+    }
+
+    // X = X + alpha * p_tild + omega * s_tild
+    KokkosBlas::axpby(alpha, p_tild, 1.0, X);
+    KokkosBlas::axpby(omega, s_tild, 1.0, X);
+
+    // r = s - omega * t
+    Kokkos::deep_copy(r, s);
+    KokkosBlas::axpby(-omega, t, 1.0, r);
+
+    const double rho_0 = rho;
+    rho = dot_product(r_0, r);
+    if (rho_0 == 0.0 || !std::isfinite(rho)) {
+      break;
+    }
+
+    const double beta = (rho / rho_0) * (alpha / omega);
+
+    // p = r + beta * (p - omega * v)
+    Kokkos::deep_copy(tmp, p);
+    KokkosBlas::axpby(-omega, v, 1.0, tmp);
+    KokkosBlas::axpby(1.0, r, 0.0, p);
+    KokkosBlas::axpby(beta, tmp, 1.0, p);
+
+    k += 2;
+    res_rel = norm2(r) / norm_b;
+  }
+
+  if (params.debug) {
+    std::cout << res_rel << " " << k << std::endl;
+  }
+  if (!params.mode_perf) {
+    list_residu.push_back(res_rel);
+  }
+}
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+void RBGS::res_system(const Parameters & params,
+                      const HelmSystem * helm_system,
+                      const SourceTerm * source_term,
+                      const Precond * precond,
+                      VectorType & X,
+                      std::vector<double> & list_residu) {
+  (void)precond;
+  list_residu.clear();
+
+  const int nx_in = params.n_x - 2;
+  const int ny_in = (params.dimension > 1) ? (params.n_y - 2) : 1;
+  const int nz_in = (params.dimension > 2) ? (params.n_z - 2) : 1;
+  const int N = nx_in * ny_in * nz_in;
+
+  if (N <= 0 || helm_system == nullptr || source_term == nullptr) {
+    return;
+  }
+
+  const auto & b = source_term->vect_b;
+  const double norm_b = norm2(b);
+
+  if (norm_b == 0.0) {
+    X = VectorType("X_zero", N);
+    Kokkos::deep_copy(X, 0.0);
+    if (!params.mode_perf) {
+      list_residu.push_back(0.0);
+    }
+    return;
+  }
+
+  if (X.extent(0) != static_cast<size_t>(N)) {
+    X = VectorType("X", N);
+    Kokkos::deep_copy(X, 0.0);
+  }
+
+  const auto & A = helm_system->mat_A;
+  const auto row_map = A.graph.row_map;
+  const auto entries = A.graph.entries;
+  const auto values  = A.values;
+
+  // Extraction de 1 / diag(A) côté hôte puis copie sur GPU
+  using HostView1D = Kokkos::View<double *, Kokkos::HostSpace>;
+  HostView1D h_inv_diag("h_inv_diag", N);
+  auto h_row_map = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), row_map);
+  auto h_entries = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), entries);
+  auto h_values  = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), values);
+
+  for (int row = 0; row < N; ++row) {
+    double d = 0.0;
+    for (auto p = h_row_map(row); p < h_row_map(row + 1); ++p) {
+      if (static_cast<int>(h_entries(p)) == row) {
+        d = h_values(p);
+        break;
+      }
+    }
+    h_inv_diag(row) = (std::abs(d) > 1e-15) ? (1.0 / d) : 0.0;
+  }
+
+  VectorType inv_diag("rbgs_inv_diag", N);
+  Kokkos::deep_copy(inv_diag, h_inv_diag);
+
+  VectorType r("rbgs_r", N);
+  Kokkos::deep_copy(r, b);
+  KokkosSparse::spmv("N", -1.0, A, X, 1.0, r);
+  double res_rel = norm2(r) / norm_b;
+
+  int iter = 0;
+  const int check_every = 10;
+
+  while (res_rel > params.tol && iter < params.n_iter_max) {
+    for (int color = 0; color < 2; ++color) { // 0 = Rouge, 1 = Noir
+      Kokkos::parallel_for(
+          "RBGS_color_sweep",
+          Kokkos::RangePolicy<>(0, N),
+          KOKKOS_LAMBDA(const int row) {
+            const int i = row % nx_in;
+            const int tmp_j = row / nx_in;
+            const int j = tmp_j % ny_in;
+            const int k_z = tmp_j / ny_in;
+
+            if (((i + j + k_z) & 1) != color) {
+              return;
+            }
+
+            double sigma = 0.0;
+            for (auto p = row_map(row); p < row_map(row + 1); ++p) {
+              const int col = static_cast<int>(entries(p));
+              if (col != row) {
+                sigma += values(p) * X(col);
+              }
+            }
+
+            X(row) = (b(row) - sigma) * inv_diag(row);
+          });
+      Kokkos::fence();
+    }
+
+    ++iter;
+
+    if (iter % check_every == 0 || iter == params.n_iter_max) {
+      Kokkos::deep_copy(r, b);
+      KokkosSparse::spmv("N", -1.0, A, X, 1.0, r);
+      res_rel = norm2(r) / norm_b;
+      if (!params.mode_perf) {
+        list_residu.push_back(res_rel);
+      }
+      if (params.debug) {
+        std::cout << res_rel << " " << iter << std::endl;
+      }
+    }
+  }
+
+  if (iter % check_every != 0 && iter != params.n_iter_max) {
+    Kokkos::deep_copy(r, b);
+    KokkosSparse::spmv("N", -1.0, A, X, 1.0, r);
+    res_rel = norm2(r) / norm_b;
+    if (!params.mode_perf) {
+      list_residu.push_back(res_rel);
+    }
+  }
+
+  if (params.debug) {
+    std::cout << res_rel << " " << iter << std::endl;
   }
 }
