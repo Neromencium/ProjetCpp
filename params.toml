@@ -30,7 +30,7 @@ algo_type = 1
 
 tol = 1e-10
 n_iter_max = 10000
-restart = 30
+restart = 100
 
 
 function_source = "sin(x) * x"
