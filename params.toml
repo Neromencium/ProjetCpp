@@ -25,11 +25,11 @@ k = 1.0
 
 
 dimension = 2
-precond_type = 0
+precond_type = 1
 algo_type = 1
 
 tol = 1e-10
-n_iter_max = 1000
+n_iter_max = 10000
 restart = 100
 
 
@@ -37,8 +37,8 @@ function_source = "sin(x) * x"
 sol_exacte = 2
 
 
-mode_perf = false
-list_n_perf = [10, 20, 30, 40, 50, 60]
+mode_perf = true
+list_n_perf = [10, 20, 30, 40, 50, 60,70,80,90,100,200,500,1000]
 
 
 output = "test.dat"
