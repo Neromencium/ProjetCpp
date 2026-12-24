@@ -7,33 +7,74 @@
 
 
 
-inline Eigen::SparseMatrix<double, Eigen::RowMajor> incompleteCholesky(const Eigen::SparseMatrix<double, Eigen::RowMajor>& A) {
+inline Eigen::SparseMatrix<double, Eigen::RowMajor>
+incompleteCholesky(const Eigen::SparseMatrix<double, Eigen::RowMajor>& A) {
   const int N = static_cast<int>(A.rows());
-  Eigen::SparseMatrix<double> L(N, N);
-  L.reserve(Eigen::VectorXi::Constant(N, 2));
+  Eigen::SparseMatrix<double, Eigen::RowMajor> L(N, N);
+
+  // Pré-allocation sur la base du nombre de non-zéros de la partie triangulaire inférieure
+  Eigen::VectorXi nnz_per_row = Eigen::VectorXi::Zero(N);
+  for (int i = 0; i < N; ++i) {
+    for (Eigen::SparseMatrix<double, Eigen::RowMajor>::InnerIterator it(A, i); it; ++it) {
+      if (it.col() <= i) {
+        ++nnz_per_row[i];
+      }
+    }
+  }
+  L.reserve(nnz_per_row);
+
+  // Diagonale stockée à part pour un accès en O(1)
+  std::vector<double> diag_L(N, 0.0);
 
   for (int i = 0; i < N; ++i) {
-    double diag = A.coeff(i, i);
+    double diag = 0.0;
 
-    if (i > 0) {
-      double l_im1 = L.coeff(i, i - 1);
-      diag -= l_im1 * l_im1;
+    for (Eigen::SparseMatrix<double, Eigen::RowMajor>::InnerIterator it(A, i); it; ++it) {
+      const int j = static_cast<int>(it.col());
+      if (j > i) break; // RowMajor garantit des colonnes triées
+
+      if (j < i) {
+        double sum = it.value();
+
+        // Produit scalaire entre la ligne i (déjà insérée) et la ligne j de L (pour k < j)
+        Eigen::SparseMatrix<double, Eigen::RowMajor>::InnerIterator it_i(L, i);
+        Eigen::SparseMatrix<double, Eigen::RowMajor>::InnerIterator it_j(L, j);
+
+        while (it_i && it_j && it_i.col() < j && it_j.col() < j) {
+          if (it_i.col() == it_j.col()) {
+            sum -= it_i.value() * it_j.value();
+            ++it_i;
+            ++it_j;
+          } else if (it_i.col() < it_j.col()) {
+            ++it_i;
+          } else {
+            ++it_j;
+          }
+        }
+
+        const double val = sum / diag_L[j];
+        L.insert(i, j) = val;
+      } else { // j == i
+        diag = it.value();
+      }
+    }
+
+    // Soustraction de la somme des carrés des L_{ik} (k < i) sur la ligne i
+    for (Eigen::SparseMatrix<double, Eigen::RowMajor>::InnerIterator it_i(L, i); it_i; ++it_i) {
+      if (it_i.col() < i) {
+        diag -= it_i.value() * it_i.value();
+      }
     }
 
     if (diag <= 0.0) {
-      std::cerr << "Avertissement : pivot non positif en ligne " << i << "\n";
+      std::cerr << "Avertissement : pivot non positif en ligne " << i
+                << " (" << diag << "), remplacement par 1e-12\n";
       diag = 1e-12;
     }
 
-    double l_ii = std::sqrt(diag);
+    const double l_ii = std::sqrt(diag);
+    diag_L[i] = l_ii;
     L.insert(i, i) = l_ii;
-
-    if (i + 1 < N) {
-      double a_ip1 = A.coeff(i + 1, i);
-      if (a_ip1 != 0.0) {
-        L.insert(i + 1, i) = a_ip1 / l_ii;
-      }
-    }
   }
 
   L.makeCompressed();
