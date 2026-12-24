@@ -260,7 +260,8 @@ void Gmres::res_system( const Parameters & params, const HelmSystem * helm_syste
       
     }
 
-    if (params.debug){ std::cout << res_rel << " " << k << std::endl; }
+    //if (params.debug){ std::cout << res_rel << " " << k << std::endl; }
+    std::cout << res_rel << " " << k << std::endl;
     if (params.mode_perf == false){ list_residu.push_back( res_rel ); }
   }
 }
