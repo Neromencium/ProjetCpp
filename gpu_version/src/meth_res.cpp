@@ -148,7 +148,7 @@ void Gmres::res_system( const Parameters & params, const HelmSystem * helm_syste
     int k = 0;
     int j;
 
-    std::cout << norm_b << " " << norm2(r) << " " << norm2(X) << std::endl;
+    //std::cout << norm_b << " " << norm2(r) << " " << norm2(X) << std::endl;
     
     while ( res_rel > params.tol && k <= params.n_iter_max )
     {

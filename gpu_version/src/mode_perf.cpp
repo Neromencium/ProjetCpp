@@ -174,11 +174,11 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
       const double secondes = std::chrono::duration<double>(fin - debut).count();
       
 
-      const double cond_est = estimate_cond_spd(helm_system->mat_A, *algo, params, helm_system, source_term, precond);
+      //const double cond_est = estimate_cond_spd(helm_system->mat_A, *algo, params, helm_system, source_term, precond);
 
       std::cout << "Temps d'exécution pour n = " << params.list_n_perf[i]
 		<< " : t = " << secondes
-		<< " avec conditionnement de la matrice A : " << cond_est
+		<< " avec conditionnement de la matrice A : " << 0.0
 		<< std::endl;
       
       
