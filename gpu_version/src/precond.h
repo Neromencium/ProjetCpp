@@ -9,6 +9,7 @@
 #include <iostream>
 #include <utility>
 #include <vector>
+#include <memory>
 
 #include "parameters.h"
 #include "kokkos_function.h"
@@ -38,7 +39,7 @@ Precond* get_precond(const Parameters& params, const CrsMatrixType& mat_A);
  *****************/
 
 class Identity : public Precond {
- public:
+public:
   void apply_precond(const CrsMatrixType& mat_A, const VectorType& r, VectorType& z) const override;
 };
 
@@ -46,18 +47,23 @@ class Identity : public Precond {
 class GS : public Precond {
   CrsMatrixType mat_L, mat_U;
   VectorType diag_A;
+  mutable VectorType p_buf;
+  mutable std::unique_ptr<TriSolverCache<CrsMatrixType, VectorType>> cache_L;
+  mutable std::unique_ptr<TriSolverCache<CrsMatrixType, VectorType>> cache_U;
 
- public:
+public:
   explicit GS(const CrsMatrixType& mat_A);
   void apply_precond(const CrsMatrixType& mat_A, const VectorType& r, VectorType& z) const override;
 };
 
 
 class Cholesky : public Precond {
- public:
+public:
   CrsMatrixType mat_L_chol, mat_LT_chol;
+  mutable std::unique_ptr<TriSolverCache<CrsMatrixType, VectorType>> cache_L;
+  mutable std::unique_ptr<TriSolverCache<CrsMatrixType, VectorType>> cache_LT;
 
- public:
+public:
   explicit Cholesky(const CrsMatrixType& mat_A);
   void apply_precond(const CrsMatrixType& mat_A, const VectorType& r, VectorType& z) const override;
 };
