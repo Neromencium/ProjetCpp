@@ -211,7 +211,7 @@ void Gmres::res_system( const Parameters & params, const HelmSystem * helm_syste
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-void BiCGstAB::res_system( const Parameters & params, const HelmSystem * helm_system, const SourceTerm * source_term, const Precond * precond,
+void BiCGSTAB::res_system( const Parameters & params, const HelmSystem * helm_system, const SourceTerm * source_term, const Precond * precond,
 			   Eigen::VectorXd & X, std::vector<double> & list_residu ){
 
   list_residu.clear();
