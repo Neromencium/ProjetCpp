@@ -7,7 +7,7 @@
 
 
 
-inline Eigen::SparseMatrix<double, Eigen::RowMajor> incompleteCholesky1D(const Eigen::SparseMatrix<double, Eigen::RowMajor>& A) {
+inline Eigen::SparseMatrix<double, Eigen::RowMajor> incompleteCholesky(const Eigen::SparseMatrix<double, Eigen::RowMajor>& A) {
   const int N = static_cast<int>(A.rows());
   Eigen::SparseMatrix<double> L(N, N);
   L.reserve(Eigen::VectorXi::Constant(N, 2));
@@ -83,7 +83,7 @@ class Cholesky : public Precond
   Eigen::SparseMatrix<double, Eigen::RowMajor> mat_L_chol;
 
   Cholesky( const Eigen::SparseMatrix<double, Eigen::RowMajor> mat_A ){
-    mat_L_chol = incompleteCholesky1D( mat_A );
+    mat_L_chol = incompleteCholesky( mat_A );
   }
   
   virtual void apply_precond( const Eigen::SparseMatrix<double, Eigen::RowMajor>& mat_A, const Eigen::VectorXd& r, Eigen::VectorXd& z ) const override;

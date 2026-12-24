@@ -15,6 +15,10 @@ AlgoIteratif * get_algo( const Parameters & params )
     return new Gmres(params.restart);
   }
 
+  if (params.algo_type == 2) {
+    return new BiCGSTAB();
+  }
+
   else {
     std::cerr << " AlgoIteratif inconnu" << std::endl;
     exit(-2);
@@ -199,4 +203,71 @@ void Gmres::res_system( const Parameters & params, const HelmSystem * helm_syste
     if (params.debug){ std::cout << res_rel << " " << k << std::endl; }
     if (params.mode_perf == false){ list_residu.push_back( res_rel ); }
   }
+}
+
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+void BiCGstAB::res_system( const Parameters & params, const HelmSystem * helm_system, const SourceTerm * source_term, const Precond * precond,
+			   Eigen::VectorXd & X, std::vector<double> & list_residu ){
+
+  list_residu.clear();
+  int N = (params.n_x - 2) *
+    (params.dimension > 1 ? params.n_y - 2 : 1) *
+    (params.dimension > 2 ? params.n_z - 2 : 1) ;
+
+  if ( (source_term->vect_b).norm() == 0 ){X = Eigen::VectorXd::Zero(N);}
+
+  
+  else
+    {
+      double norm_b = source_term->vect_b.norm();
+      
+      Eigen::VectorXd r = source_term->vect_b - helm_system->mat_A * X;
+      int k = 0;
+
+      Eigen::VectorXd r_0 = r;
+      Eigen::VectorXd p = r;
+      Eigen::VectorXd p_tild, s_tild;
+
+      double rho = r_0.dot(r) ;
+
+      double res_rel = r.norm() / norm_b;
+
+      while ( res_rel > params.tol && k <= params.n_iter_max )
+	{  
+	  if (params.debug){ std::cout << res_rel << " " << k << std::endl; }
+	  if (params.mode_perf == false){ list_residu.push_back( res_rel ); }
+	  
+	  precond->apply_precond(helm_system->mat_A, p, p_tild);
+
+	  Eigen::VectorXd v = helm_system->mat_A * p_tild;
+	  double alpha = rho / ( r_0.dot(v) );
+	  
+	  Eigen::VectorXd s = r - alpha * v;
+	  precond->apply_precond(helm_system->mat_A, s, s_tild);
+
+	  Eigen::VectorXd t = helm_system->mat_A * s_tild;
+
+	  double omega = t.dot(s) / t.dot(t);
+
+	  X += alpha * p_tild + omega * s_tild;
+
+	  r = s - omega * t;
+	  double rho_0 = rho;
+	  rho = r_0.dot(r);
+	  double beta = (rho/rho_0) * (alpha/omega);
+	  p = r + beta * (p - omega * v);
+	  k = k + 2;
+
+	  res_rel = r.norm() / norm_b;
+	}
+
+      if (params.debug){ std::cout << res_rel << " " << k << std::endl; }
+      if (params.mode_perf == false){ list_residu.push_back( res_rel ); }
+
+    }
 }
