@@ -4,7 +4,6 @@
 
 #include <KokkosSparse_spmv.hpp>
 #include <KokkosBlas1_axpby.hpp>
-#include <KokkosBlas2_gemv.hpp>
 
 
 // Fonction qui coorespond à la fabrique
