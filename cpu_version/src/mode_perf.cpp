@@ -66,6 +66,22 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
       params.h_y = (params.b_y - params.a_y) / (params.n_y - 1);
       params.h_z = (params.b_z - params.a_z) / (params.n_z - 1);
 
+      params.list_x.resize(params.n_x);
+      for (int ix = 0; ix < params.n_x; ++ix) {
+	params.list_x[ix] = params.a_x + ix * params.h_x;
+      }
+
+      params.list_y.resize(params.n_y);
+      for (int iy = 0; iy < params.n_y; ++iy) {
+	params.list_y[iy] = params.a_y + iy * params.h_y;
+      }
+
+      params.list_z.resize(params.n_z);
+      for (int iz = 0; iz < params.n_z; ++iz) {
+	params.list_z[iz] = params.a_z + iz * params.h_z;
+      }
+      
+
       helm_system->create_A( params );
       source_term->create_source( params );
 
