@@ -19,6 +19,10 @@ AlgoIteratif * get_algo( const Parameters & params )
     return new BiCGSTAB();
   }
 
+  if (params.algo_type == 3) {
+    return new RBGS();
+  }
+
   else {
     std::cerr << " AlgoIteratif inconnu" << std::endl;
     exit(-2);
@@ -270,4 +274,113 @@ void BiCGSTAB::res_system( const Parameters & params, const HelmSystem * helm_sy
       if (params.mode_perf == false){ list_residu.push_back( res_rel ); }
 
     }
+}
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+void RBGS::res_system( const Parameters & params, const HelmSystem * helm_system, const SourceTerm * source_term, const Precond * precond,
+		       Eigen::VectorXd & X, std::vector<double> & list_residu ){
+
+  list_residu.clear();
+
+  const int nx_in = params.n_x - 2;
+  const int ny_in = (params.dimension > 1) ? (params.n_y - 2) : 1;
+  const int nz_in = (params.dimension > 2) ? (params.n_z - 2) : 1;
+  const int N = nx_in * ny_in * nz_in;
+
+  if (N <= 0 || helm_system == nullptr || source_term == nullptr) {
+    return;
+  }
+
+  const Eigen::VectorXd & b = source_term->vect_b;
+  const double norm_b = b.norm();
+
+  if (norm_b == 0.0) {
+    X = Eigen::VectorXd::Zero(N);
+    if (!params.mode_perf) {
+      list_residu.push_back(0.0);
+    }
+    return;
+  }
+
+  if (X.size() != N) {
+    X = Eigen::VectorXd::Zero(N);
+  }
+
+  const auto & A = helm_system->mat_A;
+
+  std::vector<int> red_rows, black_rows;
+  red_rows.reserve((N + 1) / 2);
+  black_rows.reserve((N + 1) / 2);
+
+  for (int k_z = 0; k_z < nz_in; ++k_z) {
+    for (int j = 0; j < ny_in; ++j) {
+      for (int i = 0; i < nx_in; ++i) {
+        const int row = (k_z * ny_in + j) * nx_in + i;
+        if (((i + j + k_z) & 1) == 0) {
+          red_rows.push_back(row);
+        } else {
+          black_rows.push_back(row);
+        }
+      }
+    }
+  }
+
+  std::vector<double> inv_diag(N, 1.0);
+  for (int row = 0; row < N; ++row) {
+    const double d = A.coeff(row, row);
+    inv_diag[row] = (std::abs(d) > 1e-15) ? (1.0 / d) : 0.0;
+  }
+
+  auto sweep = [&](const std::vector<int> & indices) {
+    for (int idx = 0; idx < static_cast<int>(indices.size()); ++idx) {
+      const int row = indices[idx];
+      double sigma = 0.0;
+
+      for (Eigen::SparseMatrix<double, Eigen::RowMajor>::InnerIterator it(A, row); it; ++it) {
+        if (static_cast<int>(it.col()) != row) {
+          sigma += it.value() * X[it.col()];
+        }
+      }
+
+      X[row] = (b[row] - sigma) * inv_diag[row];
+    }
+  };
+
+  Eigen::VectorXd r = b - A * X;
+  double res_rel = r.norm() / norm_b;
+  int iter = 0;
+  const int check_every = 10;
+
+  while (res_rel > params.tol && iter < params.n_iter_max) {
+    sweep(red_rows);
+    sweep(black_rows);
+    ++iter;
+
+    if (iter % check_every == 0 || iter == params.n_iter_max) {
+      r.noalias() = b - A * X;
+      res_rel = r.norm() / norm_b;
+      if (!params.mode_perf) {
+        list_residu.push_back(res_rel);
+      }
+      if (params.debug) {
+        std::cout << res_rel << " " << iter << std::endl;
+      }
+    }
+  }
+
+  if (iter % check_every != 0 && iter != params.n_iter_max) {
+    r.noalias() = b - A * X;
+    res_rel = r.norm() / norm_b;
+    if (!params.mode_perf) {
+      list_residu.push_back(res_rel);
+    }
+  }
+
+  if (params.debug) {
+    std::cout << res_rel << " " << iter << std::endl;
+  }
 }

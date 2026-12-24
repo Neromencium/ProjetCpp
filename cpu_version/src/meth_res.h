@@ -55,5 +55,12 @@ class BiCGSTAB : public AlgoIteratif
 };
 
 
+class RBGS : public AlgoIteratif
+{
+ public :
+  virtual void res_system( const Parameters & params, const HelmSystem * helm_system, const SourceTerm * source_term, const Precond * precond,
+			   Eigen::VectorXd & X, std::vector<double> & list_residu ) override;
+};
+
 
 #endif
