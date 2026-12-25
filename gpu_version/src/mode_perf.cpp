@@ -163,6 +163,7 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
 	(params.dimension > 1 ? params.n_y - 2 : 1) *
 	(params.dimension > 2 ? params.n_z - 2 : 1);
 
+      list_N.push_back(N);
       
       
       helm_system->create_A( params );
