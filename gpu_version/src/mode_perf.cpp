@@ -124,8 +124,6 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
   params.n_x = params.list_n_perf[0];
   params.n_y = params.list_n_perf[0];
   params.n_z = params.list_n_perf[0];
-
-  std::cout << "aaaaaaaaaaa" << params.list_fix[0] << std::endl;
   
   for (int i(0); i<params.list_n_perf.size(); i++)
     {
