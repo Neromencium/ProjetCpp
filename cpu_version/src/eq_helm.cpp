@@ -21,7 +21,7 @@ HelmSystem * get_helm_system( const Parameters & params )
   }
 }
 
-// Fonction la symétrie d'une matrice
+// Fonction pour tester la symétrie d'une matrice
 bool isSymmetric(const Eigen::SparseMatrix<double>& mat, double tol) {
     if (mat.rows() != mat.cols()) return false;
 

@@ -209,6 +209,7 @@ void Parameters::read_from_file( const std::string & filename )
 
     if (this->sol_exacte_activated == true){ this->mode_perf = toml::find<bool>(this->tomlfile, "mode_perf"); }
     this->list_n_perf = get_VectorXd_from_toml_int( this->tomlfile, "list_n_perf");
+    this->list_fix = get_VectorXd_from_toml_int( this->tomlfile, "list_fix");
 
     if (this->mode_perf == true){this->debug = false;}
     if (this->output != "") { this->save_output = true; }

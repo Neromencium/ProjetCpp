@@ -1,0 +1,59 @@
+#!/bin/bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+CPU_DIR="$SCRIPT_DIR/../../cpu_version"
+cd "$CPU_DIR"
+
+TOML_DIR="../special_script/cpu/toml_multi_residu"
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+# 1er argument : precond_type (défaut : 0 ; "" pour garder la valeur du fichier)
+NEW_PRECOND_TYPE="${1:-0}"
+# 2e, 3e, 4e arguments : n_x, n_y, n_z (optionnels ; "" pour garder la valeur du fichier)
+NEW_NX="${2:-20}"
+NEW_NY="${3:-20}"
+NEW_NZ="${4:-20}"
+
+update_toml() {
+  local src="$1"
+  local dst="$2"
+  local precond_val="$3"
+  local nx_val="$4"
+  local ny_val="$5"
+  local nz_val="$6"
+
+  awk -v p_val="$precond_val" -v x_val="$nx_val" -v y_val="$ny_val" -v z_val="$nz_val" '
+    p_val != "" && $0 ~ "^[[:space:]]*precond_type[[:space:]]*=" {
+      print "precond_type = " p_val
+      next
+    }
+    x_val != "" && $0 ~ "^[[:space:]]*n_x[[:space:]]*=" {
+      print "n_x = " x_val
+      next
+    }
+    y_val != "" && $0 ~ "^[[:space:]]*n_y[[:space:]]*=" {
+      print "n_y = " y_val
+      next
+    }
+    z_val != "" && $0 ~ "^[[:space:]]*n_z[[:space:]]*=" {
+      print "n_z = " z_val
+      next
+    }
+    { print }
+  ' "$src" > "$dst"
+}
+
+ls "$TOML_DIR"
+
+for cfg in params_GC.toml params_GMRES.toml params_BiCGSTAB.toml params_RBGS.toml; do
+  src_file="$TOML_DIR/$cfg"
+  tmp_file="$TMP_DIR/$cfg"
+  update_toml "$src_file" "$tmp_file" "$NEW_PRECOND_TYPE" "$NEW_NX" "$NEW_NY" "$NEW_NZ"
+  ./build/exec_* "$tmp_file"
+done
+
+cd "$CPU_DIR/gnuplot_script"
+rm -rf res_trace_study_*
+rm -rf sol_trace_study_*

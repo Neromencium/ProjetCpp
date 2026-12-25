@@ -1,0 +1,107 @@
+##############################################################
+# Paramètres relatif au domaine spatial et au maillage associé
+##############################################################
+
+# Le maillage est cartésien, chaque axe est représenté par un intervalle [a;b]
+# n correspond au nombre de noeud de l'axe
+
+# Paramètres pour l'axe des x
+a_x = 0.0
+b_x = 1.0
+n_x = 50
+
+# Paramètres pour l'axe des y
+a_y = 0.0
+b_y = 1.0
+n_y = 50
+
+# Paramètres pour l'axe des z
+a_z = 0.0
+b_z = 1.0
+n_z = 40
+
+
+# Conditions limites pour le 1D dans le format [gauche, droite]
+list_cond_1D = [0, 1]
+list_val_cond_1D = [1.0, 1.0]
+
+# Conditions limites pour le 2D dans le format [gauche, droite, bas, haut]
+list_cond_2D = [0, 0, 0, 0]
+list_val_cond_2D = [1.0, 1.0, 0.0, 2.0]
+
+# Conditions limites pour le 3D dans le format [gauche, droite, bas, haut, dessous, dessus]
+list_cond_3D = [0, 0, 0, 0, 0, 0]
+list_val_cond_3D = [1.0, 1.0, 0.0, 2.0, 3.0, 2.0]
+
+# Dimension dans laquelle on travaille
+dimension = 2
+
+
+#######################################################
+# Paramètres relatif aux solveurs
+#######################################################
+
+# Type de préconditionneur : 0 = Identité, 1 = Gauss-Seidel, 2 = Cholesky
+precond_type = 1
+# Type d'algorithme : 0 = Gradien conjugué, 1 = GMRES avec restart, 2 = BiCGSTAB, 3 = Red Black Gauss-Seidel (pas de préconditionneur applicable sur RBGS) 
+algo_type = 3
+
+# Tolérance de la méthode itérative
+tol = 1e-10
+# Nombre maximum d'itération 
+n_iter_max = 10000
+# Paramètre de restart pour le GMRES
+restart = 100
+
+
+###################
+# Paramètres divers
+###################
+
+# Activation du mode perf pour l'étude du temps de calcul en fonction de la taille de la matrice
+mode_perf = true
+# Liste du nombre de noeuds de la maille d'un axe pour le mode perf
+list_n_perf = [10, 20, 30, 40, 50, 60,70,80,90,100,200,500,700]
+# Permet de fixer (mettre 1 pour fixer, 0 sinon) un axe pour le mode perf de sorte à ce que son nombre de noeuds reste constant,
+# la valeur constante attribué est la première de list_n_perf
+list_fix = [0, 0, 0]
+
+
+# Nom du fichier de sortie, mettre "" pour n'avoir aucun fichier de sortie
+output = "study_RBGS.dat"
+# Activation du debug pour voir le résidu relatif à chaque itération, il est désactivé automatiquement si mode_perf = true
+debug = true
+
+
+#######################################################
+# Paramètres relatif à l'équation de Helmoltz elle-même
+#######################################################
+
+# Vecteur d'onde k
+k = 1.0
+
+# Fonction source pour le terme source 
+function_source = "sin(x) * x"
+
+# Permet de choisir la solution exacte (voir eq_helm.cpp pour savoir celles disponibles)
+# parameters.cpp remplace par conséquence par la fonction source adaptée 
+sol_exacte = 2
+
+# Coefficient m présent dans la fonction source pour la solution exacte
+[1D]
+[1D.sol_exacte1]
+m = 4.0
+
+[2D]
+[2D.sol_exacte1]
+m = 4.0
+[2D.sol_exacte2]
+m = 4.0
+
+
+
+   
+
+
+             
+  

@@ -56,6 +56,7 @@ public:
   
   bool mode_perf = false;
   Eigen::VectorXi list_n_perf;
+  Eigen::VectorXi list_fix;
   
     
   // Construit les paramètres à partir du nom de fichier

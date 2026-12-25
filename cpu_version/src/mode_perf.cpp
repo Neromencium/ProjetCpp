@@ -5,6 +5,7 @@
 #include "mode_perf.h"
 
 
+// Fonction pour estimer le conditionnement d'une matrice A
 double estimate_cond_spd(const Eigen::SparseMatrix<double>& A) {
   const int n = static_cast<int>(A.rows());
   if (n == 0) return 0.0;
@@ -54,13 +55,18 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
   std::vector<double> list_time;
   Precond * precond;
   std::vector<double> list_residu;
-  
+  std::vector<int> list_N;
+
+  params.n_x = params.list_n_perf(0);
+  params.n_y = params.list_n_perf(0);
+  params.n_z = params.list_n_perf(0);
+      
   for (int i(0); i<params.list_n_perf.size(); i++)
     {
 
-      params.n_x = params.list_n_perf(i);
-      params.n_y = params.list_n_perf(i);
-      params.n_z = params.list_n_perf(i);
+      if (params.list_fix(0) == 0){params.n_x = params.list_n_perf(i);}
+      if (params.list_fix(1) == 0){params.n_y = params.list_n_perf(i);}
+      if (params.list_fix(2) == 0){params.n_z = params.list_n_perf(i);}      
 
       params.h_x = (params.b_x - params.a_x) / (params.n_x - 1);
       params.h_y = (params.b_y - params.a_y) / (params.n_y - 1);
@@ -80,7 +86,14 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
       for (int iz = 0; iz < params.n_z; ++iz) {
 	params.list_z[iz] = params.a_z + iz * params.h_z;
       }
-      
+
+      const int N = (params.n_x - 2) *
+	(params.dimension > 1 ? params.n_y - 2 : 1) *
+	(params.dimension > 2 ? params.n_z - 2 : 1);
+
+      list_N.push_back(N);
+
+	    
 
       helm_system->create_A( params );
       source_term->create_source( params );
@@ -97,11 +110,14 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
       auto duree = std::chrono::duration<double>(fin - debut);
       double secondes = duree.count();
       
-      std::cout << "Temps d'exécution pour n = " << params.list_n_perf(i) << " : t = " << secondes
+      std::cout << "Temps d'exécution pour une taille de matrice de " << list_N[i] << " : t = " << secondes
 		<< " avec conditionnement de la matrice A : " << estimate_cond_spd(helm_system->mat_A)  << std::endl;
       
       list_time.push_back(secondes);
+
       
+      delete precond;
+      precond = nullptr;
     }
 
 
@@ -113,7 +129,7 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
     for (int i(0); i<params.list_n_perf.size(); i++)
       {
 
-	file << params.list_n_perf(i) << step << list_time[i] << std::endl;
+	file << list_N[i] << step << list_time[i] << std::endl;
       
       }
 
