@@ -124,8 +124,7 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
   params.n_x = params.list_n_perf[0];
   params.n_y = params.list_n_perf[0];
   params.n_z = params.list_n_perf[0];
-
-  std::cout << "aaaaaaaaaaaaaa" << std::endl;
+  
   
   for (int i(0); i<params.list_n_perf.size(); i++)
     {
@@ -133,8 +132,6 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
       if (params.list_fix[0] == 0){params.n_x = params.list_n_perf[i];}
       if (params.list_fix[1] == 0){params.n_y = params.list_n_perf[i];}
       if (params.list_fix[2] == 0){params.n_z = params.list_n_perf[i];}
-
-      std::cout << "bbbbbbbbbbbbbbbb" << std::endl;
       
       params.n_x = params.list_n_perf[i];
       params.n_y = params.list_n_perf[i];
@@ -196,7 +193,6 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
       delete precond;
       precond = nullptr;
 
-      std::cout << "cccccccccccccc" << std::endl;
     }
 
 
