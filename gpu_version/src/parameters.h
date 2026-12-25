@@ -56,6 +56,7 @@ public:
   
   bool mode_perf = false;
   std::vector<int> list_n_perf;
+  std::vector<int> list_fix;
   
     
   // Construit les paramètres à partir du nom de fichier

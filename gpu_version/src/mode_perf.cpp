@@ -118,10 +118,20 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
 
   std::mt19937 gen(42);
   std::uniform_real_distribution<double> dist(-1.0, 1.0);
+
+  std::vector<int> list_N;
+
+  params.n_x = params.list_n_perf[0];
+  params.n_y = params.list_n_perf[0];
+  params.n_z = params.list_n_perf[0];
   
   for (int i(0); i<params.list_n_perf.size(); i++)
     {
 
+      if (params.list_fix(0) == 0){params.n_x = params.list_n_perf[i];}
+      if (params.list_fix(1) == 0){params.n_y = params.list_n_perf[i];}
+      if (params.list_fix(2) == 0){params.n_z = params.list_n_perf[i];}
+      
       params.n_x = params.list_n_perf[i];
       params.n_y = params.list_n_perf[i];
       params.n_z = params.list_n_perf[i];
@@ -145,15 +155,16 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
 	params.list_z[iz] = params.a_z + iz * params.h_z;
       }
 
+      const int N = (params.n_x - 2) *
+	(params.dimension > 1 ? params.n_y - 2 : 1) *
+	(params.dimension > 2 ? params.n_z - 2 : 1);
+
+      
+      
       helm_system->create_A( params );
       source_term->create_source( params );
 
       precond = get_precond( params, helm_system->mat_A );
-
-
-      const int N = (params.n_x - 2) *
-	(params.dimension > 1 ? params.n_y - 2 : 1) *
-	(params.dimension > 2 ? params.n_z - 2 : 1);
 
       VectorType X("X", N);
       auto h_X = Kokkos::create_mirror_view(X);
@@ -172,15 +183,8 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
       auto fin = std::chrono::steady_clock::now();
 
       const double secondes = std::chrono::duration<double>(fin - debut).count();
-      
 
-      //const double cond_est = estimate_cond_spd(helm_system->mat_A, *algo, params, helm_system, source_term, precond);
-
-      std::cout << "Temps d'exécution pour n = " << params.list_n_perf[i]
-		<< " : t = " << secondes
-		<< " avec conditionnement de la matrice A : " << 0.0
-		<< std::endl;
-      
+      std::cout << "Temps d'exécution pour une taille de matrice de " << list_N[i] << " : t = " << secondes << std::endl;
       
       list_time.push_back(secondes);
 
@@ -197,7 +201,7 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
     for (int i(0); i<params.list_n_perf.size(); i++)
       {
 
-	file << params.list_n_perf[i] << step << list_time[i] << std::endl;
+	file << list_N[i] << step << list_time[i] << std::endl;
       
       }
 
