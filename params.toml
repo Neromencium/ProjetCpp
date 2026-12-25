@@ -59,12 +59,12 @@ restart = 100
 ###################
 
 # Activation du mode perf pour l'étude du temps de calcul en fonction de la taille de la matrice
-mode_perf = false
+mode_perf = true
 # Liste du nombre de noeuds de la maille d'un axe pour le mode perf
-list_n_perf = [10, 20, 30, 40, 50, 60,70,80,90,100,200,500,1000]
+list_n_perf = [10, 20, 30, 40, 50, 60,70,80,90,100,200,500,1000,1500,2000,2500]
 # Permet de fixer (mettre 1 pour fixer, 0 sinon) un axe pour le mode perf de sorte à ce que son nombre de noeuds reste constant,
 # la valeur constante attribué est la première de list_n_perf
-list_fix = [0, 0, 0]
+list_fix = [1, 0, 0]
 
 
 # Nom du fichier de sortie, mettre "" pour n'avoir aucun fichier de sortie
