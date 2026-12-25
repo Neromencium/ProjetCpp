@@ -133,6 +133,8 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
       if (params.list_fix[0] == 0){params.n_x = params.list_n_perf[i];}
       if (params.list_fix[1] == 0){params.n_y = params.list_n_perf[i];}
       if (params.list_fix[2] == 0){params.n_z = params.list_n_perf[i];}
+
+      std::cout << "bbbbbbbbbbbbbbbb" << std::endl;
       
       params.n_x = params.list_n_perf[i];
       params.n_y = params.list_n_perf[i];
