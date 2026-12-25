@@ -206,7 +206,7 @@ void Parameters::print( std::ostream & output ) const
     output << "# Nombre d'onde k : " << this->k << std::endl;
     output << "# Type d'algo : " << this->algo_type << std::endl;
     output << "# Type de préconditionneur : " << this->precond_type << std::endl;
-    output << "# Solution exacte utilisée : " << this->sol_exacte_activated << std::endl;
+    output << "# Solution exacte utilisée (0 = non, 1 = oui) : " << this->sol_exacte_activated << std::endl;
     
     if (this->save_output) {
         output << "# Fichier de sortie : " << this->output << std::endl;
