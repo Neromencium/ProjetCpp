@@ -80,7 +80,7 @@ struct TriHandleSlot {
       }
 
       kh.create_sptrsv_handle(
-          KokkosSparse::Experimental::SPTRSVAlgorithm::SEQLVLSCHD_TP1,
+          KokkosSparse::Experimental::SPTRSVAlgorithm::SPTRSV_CUSPARSE,
           nrows,
           is_lower_tri);
 
