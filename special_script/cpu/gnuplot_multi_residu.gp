@@ -11,9 +11,9 @@ set grid
 set logscale xy
 set key top right
 
-plot cpu_dir . "/results/study_GC.dat"       using 6:5 with lines lw 1.8 lc rgb "#E41A1C" title "Gradient Conjugué (GC)", \
-     cpu_dir . "/results/study_GMRES.dat"    using 6:5 with lines lw 1.8 lc rgb "#377EB8" title "GMRES", \
-     cpu_dir . "/results/study_BiCGSTAB.dat" using 6:5 with lines lw 1.8 lc rgb "#4DAF4A" title "BiCGSTAB", \
-     cpu_dir . "/results/study_RBGS.dat"     using 6:5 with lines lw 1.8 lc rgb "#FF7F00" title "Red-Black Gauss-Seidel (RBGS)"
+plot cpu_dir . "/results/residu_study_GC.dat"       using 1:2 with lines lw 1.8 lc rgb "#E41A1C" title "Gradient Conjugué (GC)", \
+     cpu_dir . "/results/residu_study_GMRES.dat"    using 1:2 with lines lw 1.8 lc rgb "#377EB8" title "GMRES", \
+     cpu_dir . "/results/residu_study_BiCGSTAB.dat" using 1:2 with lines lw 1.8 lc rgb "#4DAF4A" title "BiCGSTAB", \
+     cpu_dir . "/results/residu_study_RBGS.dat"     using 1:2 with lines lw 1.8 lc rgb "#FF7F00" title "Red-Black Gauss-Seidel (RBGS)"
 
 pause -1

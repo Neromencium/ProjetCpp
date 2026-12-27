@@ -16,8 +16,9 @@ void gpcreate1(const Parameters & params){
   file_name.erase(file_name.size() - 4);
 
 
-  // Le fichier de données des invariants : "results/HPI_" + params.output
-  std::string data_filename = "results/" + params.output;
+  // Le fichier de données des solution et résidus
+  std::string data_filename_sol = "results/" + params.output;
+  std::string data_filename_res = "results/residu_" + params.output;
 
   
   // Création du script Gnuplot
@@ -32,10 +33,10 @@ void gpcreate1(const Parameters & params){
     gp_file_sol << "set ylabel \"u(x)\"\n";
     gp_file_sol << "set grid\n";
 
-    gp_file_sol << "plot \"" << data_filename << "\" using 1:2 with lines lw 1.5 title \"Solution approchée\"\n\n";
+    gp_file_sol << "plot \"" << data_filename_sol << "\" using 1:2 with lines lw 1.5 title \"Solution approchée\"\n\n";
     if (params.sol_exacte_activated)
       {
-        gp_file_sol << "replot \"" << data_filename << "\" using 1:3 with lines lw 1.5 title \"Solution exacte\"\n\n";
+        gp_file_sol << "replot \"" << data_filename_sol << "\" using 1:3 with lines lw 1.5 title \"Solution exacte\"\n\n";
       }
 
     gp_file_sol << "pause -1";
@@ -59,14 +60,7 @@ void gpcreate1(const Parameters & params){
     gp_file_res << "set grid\n";
     gp_file_res << "set logscale xy\n";
 
-    if (params.sol_exacte_activated)
-      {
-        gp_file_res << "plot \"" << data_filename << "\" using 5:4 with lines lw 1.5 title \"Résidu\"\n\n";
-      }
-    else
-      {
-        gp_file_res << "plot \"" << data_filename << "\" using 4:3 with lines lw 1.5 title \"Résidu\"\n\n";
-      } 
+    gp_file_res << "plot \"" << data_filename_res << "\" using 1:2 with lines lw 1.5 title \"Résidu\"\n\n";
 
     gp_file_res << "pause -1";
     gp_file_res.close();
@@ -95,8 +89,9 @@ void gpcreate2(const Parameters & params){
   file_name.erase(file_name.size() - 4);
 
 
-  // Le fichier de données des invariants : "results/HPI_" + params.output
-  std::string data_filename = "results/" + params.output;
+  // Le fichier de données des solution et résidus
+    std::string data_filename_sol = "results/" + params.output;
+  std::string data_filename_res = "results/residu_" + params.output;
 
   
   // Création du script Gnuplot
@@ -115,10 +110,10 @@ void gpcreate2(const Parameters & params){
     gp_file_sol << "set zlabel \"u(x,y)\"\n";
     gp_file_sol << "set grid\n";
 
-    gp_file_sol << "splot \"" << data_filename << "\" using 1:2:3 with lines lw 1.5 title \"Solution approchée\"\n\n";
+    gp_file_sol << "splot \"" << data_filename_sol << "\" using 1:2:3 with lines lw 1.5 title \"Solution approchée\"\n\n";
     if (params.sol_exacte_activated)
       {
-        gp_file_sol << "replot \"" << data_filename << "\" using 1:2:4 with lines lw 1.5 title \"Solution exacte\"\n\n";
+        gp_file_sol << "replot \"" << data_filename_sol << "\" using 1:2:4 with lines lw 1.5 title \"Solution exacte\"\n\n";
       }
 
     gp_file_sol << "pause -1";
@@ -142,14 +137,7 @@ void gpcreate2(const Parameters & params){
     gp_file_res << "set grid\n";
     gp_file_res << "set logscale xy\n";
 
-    if (params.sol_exacte_activated)
-      {
-        gp_file_res << "plot \"" << data_filename << "\" using 6:5 with lines lw 1.5 title \"Résidu\"\n\n";
-      }
-    else
-      {
-        gp_file_res << "plot \"" << data_filename << "\" using 5:4 with lines lw 1.5 title \"Résidu\"\n\n";
-      } 
+    gp_file_res << "plot \"" << data_filename_res << "\" using 1:2 with lines lw 1.5 title \"Résidu\"\n\n";
 
     gp_file_res << "pause -1";
     gp_file_res.close();

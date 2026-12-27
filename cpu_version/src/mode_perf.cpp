@@ -126,7 +126,7 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
     
     file = std::ofstream( "results/perf_" + params.output );
 
-    for (int i(0); i<params.list_n_perf.size(); i++)
+    for (int i(0); i < static_cast<int>(list_N.size()); i++)
       {
 
 	file << list_N[i] << step << list_time[i] << std::endl;
