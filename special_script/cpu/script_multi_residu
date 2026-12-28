@@ -9,22 +9,27 @@ TOML_DIR="../special_script/cpu/toml_multi_residu"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-# 1er argument : precond_type (défaut : 0 ; "" pour garder la valeur du fichier)
-NEW_PRECOND_TYPE="${1:-0}"
-# 2e, 3e, 4e arguments : n_x, n_y, n_z (optionnels ; "" pour garder la valeur du fichier)
-NEW_NX="${2:-20}"
-NEW_NY="${3:-20}"
-NEW_NZ="${4:-20}"
+# 1er argument : k (optionnel ; "" pour garder la valeur du fichier)
+NEW_K="${1:-1.0}"
+# 2e argument : precond_type (défaut : 0 ; "" pour garder la valeur du fichier)
+NEW_PRECOND_TYPE="${2:-0}"
+# 3e et 4e arguments : n_x, n_y (défaut : 20 ; "" pour garder la valeur du fichier)
+NEW_NX="${3:-20}"
+NEW_NY="${4:-20}"
 
 update_toml() {
   local src="$1"
   local dst="$2"
-  local precond_val="$3"
-  local nx_val="$4"
-  local ny_val="$5"
-  local nz_val="$6"
+  local k_val="$3"
+  local precond_val="$4"
+  local nx_val="$5"
+  local ny_val="$6"
 
-  awk -v p_val="$precond_val" -v x_val="$nx_val" -v y_val="$ny_val" -v z_val="$nz_val" '
+  awk -v k_val="$k_val" -v p_val="$precond_val" -v x_val="$nx_val" -v y_val="$ny_val" '
+    k_val != "" && $0 ~ "^[[:space:]]*k[[:space:]]*=" {
+      print "k = " k_val
+      next
+    }
     p_val != "" && $0 ~ "^[[:space:]]*precond_type[[:space:]]*=" {
       print "precond_type = " p_val
       next
@@ -37,10 +42,6 @@ update_toml() {
       print "n_y = " y_val
       next
     }
-    z_val != "" && $0 ~ "^[[:space:]]*n_z[[:space:]]*=" {
-      print "n_z = " z_val
-      next
-    }
     { print }
   ' "$src" > "$dst"
 }
@@ -50,7 +51,7 @@ ls "$TOML_DIR"
 for cfg in params_GC.toml params_GMRES.toml params_BiCGSTAB.toml params_RBGS.toml; do
   src_file="$TOML_DIR/$cfg"
   tmp_file="$TMP_DIR/$cfg"
-  update_toml "$src_file" "$tmp_file" "$NEW_PRECOND_TYPE" "$NEW_NX" "$NEW_NY" "$NEW_NZ"
+  update_toml "$src_file" "$tmp_file" "$NEW_K" "$NEW_PRECOND_TYPE" "$NEW_NX" "$NEW_NY"
   ./build/exec_* "$tmp_file"
 done
 

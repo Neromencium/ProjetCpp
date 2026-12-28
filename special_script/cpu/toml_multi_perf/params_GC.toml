@@ -15,11 +15,6 @@ a_y = 0.0
 b_y = 1.0
 n_y = 50
 
-# Paramètres pour l'axe des z
-a_z = 0.0
-b_z = 1.0
-n_z = 40
-
 
 # Conditions limites pour le 1D dans le format [gauche, droite]
 list_cond_1D = [0, 1]
@@ -29,9 +24,6 @@ list_val_cond_1D = [1.0, 1.0]
 list_cond_2D = [0, 0, 0, 0]
 list_val_cond_2D = [1.0, 1.0, 0.0, 2.0]
 
-# Conditions limites pour le 3D dans le format [gauche, droite, bas, haut, dessous, dessus]
-list_cond_3D = [0, 0, 0, 0, 0, 0]
-list_val_cond_3D = [1.0, 1.0, 0.0, 2.0, 3.0, 2.0]
 
 # Dimension dans laquelle on travaille
 dimension = 2
@@ -64,7 +56,7 @@ mode_perf = true
 list_n_perf = [10, 20, 30, 40, 50, 60,70,80,90,100,200,500,1000]
 # Permet de fixer (mettre 1 pour fixer, 0 sinon) un axe pour le mode perf de sorte à ce que son nombre de noeuds reste constant,
 # la valeur constante attribué est la première de list_n_perf
-list_fix = [0, 0, 0]
+list_fix = [0, 0]
 
 
 # Nom du fichier de sortie, mettre "" pour n'avoir aucun fichier de sortie
