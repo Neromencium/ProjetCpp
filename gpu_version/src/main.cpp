@@ -85,8 +85,7 @@ int main( int argc, char ** argv )
     if (!params.mode_perf) {
     
       const int N = (params.n_x - 2) *
-	(params.dimension > 1 ? params.n_y - 2 : 1) *
-	(params.dimension > 2 ? params.n_z - 2 : 1);
+	(params.dimension > 1 ? params.n_y - 2 : 1) ;
 
       X = VectorType("X", N);
       auto h_X = Kokkos::create_mirror_view(X);

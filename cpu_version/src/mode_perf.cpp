@@ -47,6 +47,8 @@ double estimate_cond_spd(const Eigen::SparseMatrix<double>& A) {
 }
 
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * source_term, AlgoIteratif * algo )
 {
@@ -59,18 +61,15 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
 
   params.n_x = params.list_n_perf(0);
   params.n_y = params.list_n_perf(0);
-  params.n_z = params.list_n_perf(0);
       
   for (int i(0); i<params.list_n_perf.size(); i++)
     {
 
       if (params.list_fix(0) == 0){params.n_x = params.list_n_perf(i);}
-      if (params.list_fix(1) == 0){params.n_y = params.list_n_perf(i);}
-      if (params.list_fix(2) == 0){params.n_z = params.list_n_perf(i);}      
+      if (params.list_fix(1) == 0){params.n_y = params.list_n_perf(i);} 
 
       params.h_x = (params.b_x - params.a_x) / (params.n_x - 1);
       params.h_y = (params.b_y - params.a_y) / (params.n_y - 1);
-      params.h_z = (params.b_z - params.a_z) / (params.n_z - 1);
 
       params.list_x.resize(params.n_x);
       for (int ix = 0; ix < params.n_x; ++ix) {
@@ -82,14 +81,8 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
 	params.list_y[iy] = params.a_y + iy * params.h_y;
       }
 
-      params.list_z.resize(params.n_z);
-      for (int iz = 0; iz < params.n_z; ++iz) {
-	params.list_z[iz] = params.a_z + iz * params.h_z;
-      }
-
       const int N = (params.n_x - 2) *
-	(params.dimension > 1 ? params.n_y - 2 : 1) *
-	(params.dimension > 2 ? params.n_z - 2 : 1);
+	(params.dimension > 1 ? params.n_y - 2 : 1);
 
       list_N.push_back(N);
 
@@ -101,15 +94,16 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
       precond = get_precond( params, helm_system->mat_A );
 
       Eigen::VectorXd X = Eigen::VectorXd::Random( (params.n_x - 2) *
-						   (params.dimension > 1 ? params.n_y - 2 : 1) *
-						   (params.dimension > 2 ? params.n_z - 2 : 1) );
+						   (params.dimension > 1 ? params.n_y - 2 : 1) );
 
+      // Chronométrage du temps de résolution du système linéaire
       auto debut = std::chrono::steady_clock::now();
       algo->res_system( params, helm_system, source_term, precond, X, list_residu );
       auto fin = std::chrono::steady_clock::now();
       auto duree = std::chrono::duration<double>(fin - debut);
       double secondes = duree.count();
-      
+
+						   
       std::cout << "Temps d'exécution pour une taille de matrice de " << list_N[i] << " : t = " << secondes
 		<< " avec conditionnement de la matrice A : " << estimate_cond_spd(helm_system->mat_A)  << std::endl;
       

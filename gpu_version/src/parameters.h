@@ -46,13 +46,8 @@ public:
   double h_y;
   std::vector<double> list_y;
 
-  double a_z, b_z;
-  int n_z;                           // Nombre de découpage/noeuds de l'intervalle en z
-  double h_z;
-  std::vector<double> list_z;
-
-  std::vector<int> list_cond_1D{2}, list_cond_2D{4}, list_cond_3D{6};  
-  std::vector<double> list_val_cond_1D{2}, list_val_cond_2D{4}, list_val_cond_3D{6};
+  std::vector<int> list_cond_1D{2}, list_cond_2D{4};  
+  std::vector<double> list_val_cond_1D{2}, list_val_cond_2D{4};
   
   bool mode_perf = false;
   std::vector<int> list_n_perf;

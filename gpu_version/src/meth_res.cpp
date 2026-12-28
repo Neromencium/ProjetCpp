@@ -67,8 +67,7 @@ void Grad_Conj::res_system( const Parameters & params, const HelmSystem * helm_s
 
   list_residu.clear();
   int N = (params.n_x - 2) *
-    (params.dimension > 1 ? params.n_y - 2 : 1) *
-    (params.dimension > 2 ? params.n_z - 2 : 1) ;
+    (params.dimension > 1 ? params.n_y - 2 : 1);
 
   double norm_b = norm2( (source_term->vect_b) );
     
@@ -139,8 +138,7 @@ void Gmres::res_system(const Parameters & params,
   list_residu.clear();
 
   const int N = (params.n_x - 2) *
-                (params.dimension > 1 ? params.n_y - 2 : 1) *
-                (params.dimension > 2 ? params.n_z - 2 : 1);
+                (params.dimension > 1 ? params.n_y - 2 : 1);
 
   if (N <= 0 || helm_system == nullptr || source_term == nullptr) {
     return;
@@ -325,8 +323,7 @@ void BiCGSTAB::res_system(const Parameters & params,
   list_residu.clear();
 
   const int N = (params.n_x - 2) *
-                (params.dimension > 1 ? params.n_y - 2 : 1) *
-                (params.dimension > 2 ? params.n_z - 2 : 1);
+                (params.dimension > 1 ? params.n_y - 2 : 1);
 
   if (N <= 0 || helm_system == nullptr || source_term == nullptr) {
     return;
@@ -467,13 +464,12 @@ void RBGS::res_system(const Parameters & params,
                       const Precond * precond,
                       VectorType & X,
                       std::vector<double> & list_residu) {
-  (void)precond;
+
   list_residu.clear();
 
   const int nx_in = params.n_x - 2;
-  const int ny_in = (params.dimension > 1) ? (params.n_y - 2) : 1;
-  const int nz_in = (params.dimension > 2) ? (params.n_z - 2) : 1;
-  const int N = nx_in * ny_in * nz_in;
+  const int ny_in = params.n_y - 2;
+  const int N = nx_in * ny_in;
 
   if (N <= 0 || helm_system == nullptr || source_term == nullptr) {
     return;
@@ -537,11 +533,9 @@ void RBGS::res_system(const Parameters & params,
           Kokkos::RangePolicy<>(0, N),
           KOKKOS_LAMBDA(const int row) {
             const int i = row % nx_in;
-            const int tmp_j = row / nx_in;
-            const int j = tmp_j % ny_in;
-            const int k_z = tmp_j / ny_in;
+            const int j = row / nx_in;
 
-            if (((i + j + k_z) & 1) != color) {
+            if (((i + j) & 1) != color) {
               return;
             }
 

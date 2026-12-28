@@ -66,8 +66,7 @@ int main( int argc, char ** argv )
   if (params.mode_perf == false)
     { 
       X = Eigen::VectorXd::Random( (params.n_x - 2) *
-				   (params.dimension > 1 ? params.n_y - 2 : 1) *
-				   (params.dimension > 2 ? params.n_z - 2 : 1) );
+				   (params.dimension > 1 ? params.n_y - 2 : 1) );
  
       algo->res_system( params, helm_system, source_term, precond, X, list_residu );
     }

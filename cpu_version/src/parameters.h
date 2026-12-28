@@ -45,14 +45,10 @@ public:
   int n_y;                           // Nombre de découpage/noeuds de l'intervalle en y
   double h_y;
   std::vector<double> list_y;
+  
 
-  double a_z, b_z;
-  int n_z;                           // Nombre de découpage/noeuds de l'intervalle en z
-  double h_z;
-  std::vector<double> list_z;
-
-  Eigen::VectorXi list_cond_1D{2}, list_cond_2D{4}, list_cond_3D{6};  
-  Eigen::VectorXd list_val_cond_1D{2}, list_val_cond_2D{4}, list_val_cond_3D{6};
+  Eigen::VectorXi list_cond_1D{2}, list_cond_2D{4};  
+  Eigen::VectorXd list_val_cond_1D{2}, list_val_cond_2D{4};
   
   bool mode_perf = false;
   Eigen::VectorXi list_n_perf;

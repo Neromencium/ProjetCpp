@@ -90,16 +90,6 @@ void Parameters::read_from_file( const std::string & filename )
         this->list_y.push_back(a_y + h_y*i); 
       }
 
-    this->a_z = toml::find<double>(this->tomlfile, "a_z");
-    this->b_z = toml::find<double>(this->tomlfile, "b_z");
-    this->n_z = toml::find<int>(this->tomlfile, "n_z");
-    this->h_z = (this->b_z - this->a_z) / (this->n_z - 1);
-
-    for (int i(0); i<=(this->n_z - 1); i++)
-      {
-        this->list_z.push_back(a_z + h_z*i); 
-      }
-
     
     //*************************************************************************
     
@@ -179,9 +169,6 @@ void Parameters::read_from_file( const std::string & filename )
 
       this->list_cond_2D = toml::find<std::vector<int>>( this->tomlfile, "list_cond_2D" );
       this->list_val_cond_2D = toml::find<std::vector<double>>( this->tomlfile, "list_val_cond_2D" );
-
-      this->list_cond_3D = toml::find<std::vector<int>>( this->tomlfile, "list_cond_3D" );
-      this->list_val_cond_3D = toml::find<std::vector<double>>( this->tomlfile, "list_val_cond_3D" );
     }
 
     

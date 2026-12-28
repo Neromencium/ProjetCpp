@@ -40,8 +40,7 @@ void Grad_Conj::res_system( const Parameters & params, const HelmSystem * helm_s
 
   list_residu.clear();
   int N = (params.n_x - 2) *
-    (params.dimension > 1 ? params.n_y - 2 : 1) *
-    (params.dimension > 2 ? params.n_z - 2 : 1) ;
+    (params.dimension > 1 ? params.n_y - 2 : 1) ;
 
   if ( (source_term->vect_b).norm() == 0 ){X = Eigen::VectorXd::Zero(N);}
 
@@ -100,8 +99,7 @@ void Gmres::res_system( const Parameters & params, const HelmSystem * helm_syste
 
   list_residu.clear();
   int N = (params.n_x - 2) *
-    (params.dimension > 1 ? params.n_y - 2 : 1) *
-    (params.dimension > 2 ? params.n_z - 2 : 1) ;
+    (params.dimension > 1 ? params.n_y - 2 : 1) ;
 
   if ( (source_term->vect_b).norm() == 0 ){X = Eigen::VectorXd::Zero(N);}
 
@@ -220,8 +218,7 @@ void BiCGSTAB::res_system( const Parameters & params, const HelmSystem * helm_sy
 
   list_residu.clear();
   int N = (params.n_x - 2) *
-    (params.dimension > 1 ? params.n_y - 2 : 1) *
-    (params.dimension > 2 ? params.n_z - 2 : 1) ;
+    (params.dimension > 1 ? params.n_y - 2 : 1) ;
 
   if ( (source_term->vect_b).norm() == 0 ){X = Eigen::VectorXd::Zero(N);}
 
@@ -281,15 +278,15 @@ void BiCGSTAB::res_system( const Parameters & params, const HelmSystem * helm_sy
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-void RBGS::res_system( const Parameters & params, const HelmSystem * helm_system, const SourceTerm * source_term, const Precond * precond,
-		       Eigen::VectorXd & X, std::vector<double> & list_residu ){
-
+void RBGS::res_system(const Parameters & params, const HelmSystem * helm_system,
+                      const SourceTerm * source_term, const Precond * precond,
+                      Eigen::VectorXd & X, std::vector<double> & list_residu) {
+  
   list_residu.clear();
 
   const int nx_in = params.n_x - 2;
-  const int ny_in = (params.dimension > 1) ? (params.n_y - 2) : 1;
-  const int nz_in = (params.dimension > 2) ? (params.n_z - 2) : 1;
-  const int N = nx_in * ny_in * nz_in;
+  const int ny_in = params.n_y - 2;
+  const int N = nx_in * ny_in;
 
   if (N <= 0 || helm_system == nullptr || source_term == nullptr) {
     return;
@@ -316,15 +313,13 @@ void RBGS::res_system( const Parameters & params, const HelmSystem * helm_system
   red_rows.reserve((N + 1) / 2);
   black_rows.reserve((N + 1) / 2);
 
-  for (int k_z = 0; k_z < nz_in; ++k_z) {
-    for (int j = 0; j < ny_in; ++j) {
-      for (int i = 0; i < nx_in; ++i) {
-        const int row = (k_z * ny_in + j) * nx_in + i;
-        if (((i + j + k_z) & 1) == 0) {
-          red_rows.push_back(row);
-        } else {
-          black_rows.push_back(row);
-        }
+  for (int j = 0; j < ny_in; ++j) {
+    for (int i = 0; i < nx_in; ++i) {
+      const int row = j * nx_in + i;
+      if (((i + j) & 1) == 0) {
+        red_rows.push_back(row);
+      } else {
+        black_rows.push_back(row);
       }
     }
   }
