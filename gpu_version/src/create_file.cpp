@@ -41,8 +41,8 @@ void file_create1(const VectorType & X_GPU, const Parameters & params, HelmSyste
 	  xi = params.a_x + (i+1)*params.h_x;
 	  sol_exacte_xi = helm_system->sol_exacte({xi}, params);
 
-	  if ( params.sol_exacte_activated ){ file_sol << xi << step << X(i) << step << sol_exacte_xi << std::endl; }
-	  else { file_sol << xi << step << X(i) << std::endl; }
+	  if ( params.sol_exacte_activated ){ file_sol << xi << step << X[i] << step << sol_exacte_xi << std::endl; }
+	  else { file_sol << xi << step << X[i] << std::endl; }
 	}
       file_sol.close();
     }
@@ -97,8 +97,8 @@ void file_create2(const VectorType & X_GPU, const Parameters & params, HelmSyste
 	      row = id(i,j);
               sol_exacte = helm_system->sol_exacte({xi, yj}, params);
 
-	      if ( params.sol_exacte_activated ){ file_sol << xi << step << yj << step << X(row) << step << sol_exacte << std::endl; }
-              else { file_sol << xi << step << yj << step << X(row) << std::endl; }	      
+	      if ( params.sol_exacte_activated ){ file_sol << xi << step << yj << step << X[row] << step << sol_exacte << std::endl; }
+              else { file_sol << xi << step << yj << step << X[row] << std::endl; }	      
 	    }
 	}
       file_sol.close();
