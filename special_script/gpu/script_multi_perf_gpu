@@ -1,0 +1,60 @@
+#!/bin/bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+GPU_DIR="$SCRIPT_DIR/../../gpu_version"
+cd "$GPU_DIR"
+
+TOML_DIR="../special_script/gpu/toml_multi_perf"
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+# 1er argument : k (optionnel ; "" pour garder la valeur du fichier)
+NEW_K="${1:-1.0}"
+# 2e argument : precond_type (optionnel, ex. 0, 1, 2 ; "" pour garder la valeur du fichier)
+NEW_PRECOND_TYPE="${2:-0}"
+# 3e argument : list_n_perf (optionnel)
+NEW_LIST_N_PERF="${3:-[10, 20, 30, 40, 50, 60,70,80,90,100,200,500,1000]}"
+# 4e argument : list_fix (optionnel, ex. "[1, 0]" ; "" pour garder la valeur du fichier)
+NEW_LIST_FIX="${4:-[0, 0]}"
+
+update_toml() {
+  local src="$1"
+  local dst="$2"
+  local new_k="$3"
+  local new_precond="$4"
+  local new_list="$5"
+  local new_fix="$6"
+
+  awk -v k_val="$new_k" -v precond_val="$new_precond" -v list_val="$new_list" -v fix_val="$new_fix" '
+    k_val != "" && $0 ~ "^[[:space:]]*k[[:space:]]*=" {
+      print "k = " k_val
+      next
+    }
+    precond_val != "" && $0 ~ "^[[:space:]]*precond_type[[:space:]]*=" {
+      print "precond_type = " precond_val
+      next
+    }
+    $0 ~ "^[[:space:]]*list_n_perf[[:space:]]*=" {
+      print "list_n_perf = " list_val
+      next
+    }
+    fix_val != "" && $0 ~ "^[[:space:]]*list_fix[[:space:]]*=" {
+      print "list_fix = " fix_val
+      next
+    }
+    { print }
+  ' "$src" > "$dst"
+}
+
+ls "$TOML_DIR"
+
+for cfg in params_GC.toml params_GMRES.toml params_BiCGSTAB.toml params_RBGS.toml; do
+  src_file="$TOML_DIR/$cfg"
+  tmp_file="$TMP_DIR/$cfg"
+  update_toml "$src_file" "$tmp_file" "$NEW_K" "$NEW_PRECOND_TYPE" "$NEW_LIST_N_PERF" "$NEW_LIST_FIX"
+  ./build/exec_* "$tmp_file"
+done
+
+cd "$GPU_DIR/gnuplot_script"
+rm -rf perf_trace_study_*
