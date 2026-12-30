@@ -48,6 +48,8 @@ double estimate_cond_spd(const Eigen::SparseMatrix<double>& A) {
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * source_term, AlgoIteratif * algo )
@@ -65,12 +67,14 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
   for (int i(0); i<params.list_n_perf.size(); i++)
     {
 
-      if (params.list_fix(0) == 0){params.n_x = params.list_n_perf(i);}
-      if (params.list_fix(1) == 0){params.n_y = params.list_n_perf(i);} 
+      if (params.list_fix(0) == 0){params.n_x = params.list_n_perf(i);} // Si le maillage de l'axe des x n'a pas été fixé, on augmente le nombre de noeuds
+      if (params.list_fix(1) == 0){params.n_y = params.list_n_perf(i);} // Si le maillage de l'axe des y n'a pas été fixé, on augmente le nombre de noeuds
 
+      // Recalcul des pas de l'espace
       params.h_x = (params.b_x - params.a_x) / (params.n_x - 1);
       params.h_y = (params.b_y - params.a_y) / (params.n_y - 1);
 
+      // Calcul de la position des noeuds
       params.list_x.resize(params.n_x);
       for (int ix = 0; ix < params.n_x; ++ix) {
 	params.list_x[ix] = params.a_x + ix * params.h_x;

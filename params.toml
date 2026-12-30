@@ -13,7 +13,7 @@ n_x = 50
 # Paramètres pour l'axe des y
 a_y = 0.0
 b_y = 1.0
-n_y = 50
+n_y = 500
 
 
 # Conditions limites pour le 1D dans le format [gauche, droite]
@@ -34,9 +34,9 @@ dimension = 2
 #######################################################
 
 # Type de préconditionneur : 0 = Identité, 1 = Gauss-Seidel, 2 = Cholesky
-precond_type = 1
+precond_type = 2
 # Type d'algorithme : 0 = Gradien conjugué, 1 = GMRES avec restart, 2 = BiCGSTAB, 3 = Red Black Gauss-Seidel (pas de préconditionneur applicable sur RBGS) 
-algo_type = 3
+algo_type = 0
 
 # Tolérance de la méthode itérative
 tol = 1e-10

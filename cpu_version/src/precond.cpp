@@ -31,11 +31,13 @@ Precond * get_precond( const Parameters & params, const Eigen::SparseMatrix<doub
 **********************/
 
 
+// Préconditionneur identitée
 void Identity::apply_precond( const Eigen::SparseMatrix<double, Eigen::RowMajor>& mat_A, const Eigen::VectorXd& r, Eigen::VectorXd& z ) const{
   z = r;
 }
 
 
+// Préconditionneur Gauss-Seidel
 void GS::apply_precond( const Eigen::SparseMatrix<double, Eigen::RowMajor>& mat_A, const Eigen::VectorXd& r, Eigen::VectorXd& z ) const{
 
   Eigen::VectorXd q = mat_A.triangularView<Eigen::Lower>().solve(r);
@@ -44,6 +46,7 @@ void GS::apply_precond( const Eigen::SparseMatrix<double, Eigen::RowMajor>& mat_
 }
 
 
+// Préconditionneur Cholesky Incomplet
 void Cholesky::apply_precond( const Eigen::SparseMatrix<double, Eigen::RowMajor>& mat_A, const Eigen::VectorXd& r, Eigen::VectorXd& z ) const{
 
   Eigen::VectorXd y = this->mat_L_chol.triangularView<Eigen::Lower>().solve(r);

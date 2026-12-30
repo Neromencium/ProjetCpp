@@ -126,22 +126,31 @@ void HelmSystem_2D::create_A(const Parameters & params) {
   const double inv_hx2 = 1.0 / (params.h_x * params.h_x);
   const double inv_hy2 = 1.0 / (params.h_y * params.h_y);
 
+  // Boléen disant s'il y a oui ou non une condition de Neumann sur chaque côté
   const bool neum_left   = (params.list_cond_2D(0) == 1);
   const bool neum_right  = (params.list_cond_2D(1) == 1);
   const bool neum_bottom = (params.list_cond_2D(2) == 1);
   const bool neum_top    = (params.list_cond_2D(3) == 1);
 
+  // On réserve les 5 "diagonales"
   std::vector<Eigen::Triplet<double>> triplets;
   triplets.reserve(static_cast<std::size_t>(5 * m));
 
   auto id = [nx_in](int i, int j) { return j * nx_in + i; };
 
+  
   for (int j = 0; j < ny_in; ++j) {
+    // Est-ce qu'il y a une condition de Neumann sur le bord vertical où on est positionné
     const bool on_neum_y = (j == 0 && neum_bottom) || (j == ny_in - 1 && neum_top);
+
+    // Calcul en conséquence de la diagonale de la matrice engendrée par y 
     const double diag_y  = on_neum_y ? (1.0 * inv_hy2) : (2.0 * inv_hy2);
 
     for (int i = 0; i < nx_in; ++i) {
+      // Est-ce qu'il y a une condition de Neumann sur le bord horizontal où on est positionné
       const bool on_neum_x = (i == 0 && neum_left) || (i == nx_in - 1 && neum_right);
+
+      // Calcul en conséquence de la diagonale de la matrice engendrée par x
       const double diag_x  = on_neum_x ? (1.0 * inv_hx2) : (2.0 * inv_hx2);
 
       // Facteur 0.5 appliqué une seule fois si au moins un bord adjacent est Neumann

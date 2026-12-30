@@ -33,6 +33,7 @@ bool isSymmetric(const Eigen::SparseMatrix<double>& mat, double tol);
  **********************/
 
 
+// Cas 1D
 class HelmSystem_1D : public HelmSystem
 {
  public:
@@ -41,6 +42,7 @@ class HelmSystem_1D : public HelmSystem
 };
 
 
+// Cas 2D
 class HelmSystem_2D : public HelmSystem
 {
  public:

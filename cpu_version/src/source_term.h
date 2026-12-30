@@ -27,6 +27,7 @@ SourceTerm * get_source_term( const Parameters & params );
  **********************/
 
 
+// Cas 1D
 class SourceTerm_1D : public SourceTerm
 {
 public :
@@ -34,6 +35,7 @@ public :
 };
 
 
+// Cas 2D
 class SourceTerm_2D : public SourceTerm
 {
 public :

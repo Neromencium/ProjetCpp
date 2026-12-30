@@ -55,6 +55,7 @@ class BiCGSTAB : public AlgoIteratif
 };
 
 
+// Gauss-Seidel Rouge Noir
 class RBGS : public AlgoIteratif
 {
  public :

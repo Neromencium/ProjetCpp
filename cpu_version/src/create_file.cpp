@@ -18,6 +18,7 @@ void file_create1(const Eigen::VectorXd & X, const Parameters & params, HelmSyst
   file_res = std::ofstream( "results/residu_" + params.output );
 
   
+  // Fichier de sortie de la solution numérique et exacte si elle existe
   if (file_sol)
     {
       for (int i(0); i<X_size; i++)
@@ -31,6 +32,7 @@ void file_create1(const Eigen::VectorXd & X, const Parameters & params, HelmSyst
       file_sol.close();
     }
 
+  // Fichier de sortie du résidu
   if (file_res)
     {
       for (int i(0); i<list_res_size; i++)
@@ -68,6 +70,7 @@ void file_create2(const Eigen::VectorXd & X, const Parameters & params, HelmSyst
   file_res = std::ofstream( "results/residu_" + params.output );
 
 
+  // Fichier de sortie de la solution numérique et exacte si elle existe
   if (file_sol)
     {
       for (int j(0); j<ny_in; j++)
@@ -85,7 +88,8 @@ void file_create2(const Eigen::VectorXd & X, const Parameters & params, HelmSyst
 	}
       file_sol.close();
     }
-  
+
+  // Fichier de sortie du résidu
   if (file_res)
     {
       for (int i(0); i<list_res_size; i++)

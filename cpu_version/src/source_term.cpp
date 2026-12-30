@@ -37,6 +37,7 @@ void SourceTerm_1D::create_source( const Parameters & params ) {
     vect_b(i) = params.function_source( params.list_x[i+1], 0, 0 );
   }
 
+  // CL à gauche
   if (params.list_cond_1D(0) == 0)
     {
       vect_b(0) += params.list_val_cond_1D(0) / std::pow(params.h_x, 2); 
@@ -47,6 +48,7 @@ void SourceTerm_1D::create_source( const Parameters & params ) {
       vect_b(0) -= params.list_val_cond_1D(0) / params.h_x;  
     }
 
+  // CL à droite
   if (params.list_cond_1D(1) == 0)
     {
       vect_b(params.n_x - 3) += params.list_val_cond_1D(1) / std::pow(params.h_x, 2); 

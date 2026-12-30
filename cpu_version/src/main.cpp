@@ -43,12 +43,12 @@ int main( int argc, char ** argv )
    *************************/
 
   HelmSystem * helm_system = get_helm_system( params );
-  helm_system->create_A( params );
+  helm_system->create_A( params );  // Création de la matrice A
 
   std::cout << "Matrice A symétrique ? (0 = non, 1 = oui) : " << isSymmetric( helm_system->mat_A, 1e-12 ) << std::endl;
 
   SourceTerm * source_term = get_source_term( params );
-  source_term->create_source( params );
+  source_term->create_source( params );  // Création du terme source
 
   Precond * precond = get_precond( params, helm_system->mat_A );
 
@@ -62,7 +62,8 @@ int main( int argc, char ** argv )
   std::vector<double> list_residu;
 
   Eigen::VectorXd X;
-	
+
+  // Calcul de la solution nuémrique et exacte si elle eciste pour une taille de matrice donnée
   if (params.mode_perf == false)
     { 
       X = Eigen::VectorXd::Random( (params.n_x - 2) *
@@ -71,6 +72,7 @@ int main( int argc, char ** argv )
       algo->res_system( params, helm_system, source_term, precond, X, list_residu );
     }
 
+  // Étude du temps de calcul en fonction de la taille de la matrice
   else
     {
       perf_study(params, helm_system, source_term, algo);
@@ -79,8 +81,8 @@ int main( int argc, char ** argv )
   
   //***************************************
 
-  /*
-  if (params.sol_exacte_activated)
+  // Calcul de l'erreur quand il y a solution exacte et que l'on ne fait pas d'étude du temps de calcul
+  if (params.sol_exacte_activated && params.mode_perf == false)
     {
     
       double err = 0.0;
@@ -96,15 +98,28 @@ int main( int argc, char ** argv )
           break;
 
         case 2:
-	//int nx_in = params.n_x - 2 ;
-	//auto id = [nx_in](int i, int j) { return j * nx_in + i; };
+	  int nx_in = params.n_x - 2 ;
+	  auto id = [nx_in](int i, int j) { return j * nx_in + i; };
+
+	  for (int j(0); j<params.n_y - 2; j++)
+	    {
+	      double yj = params.a_y + (j+1)*params.h_y;
+	      
+	      for (int i(0); i<params.n_x - 2; i++)
+		{
+		  double xi = params.a_x + (i+1)*params.h_x;
+		  const int row = id(i, j);
+		  
+		  err = std::max( err, std::abs( X(row) - helm_system->sol_exacte({xi, yj}, params) ) );
+		}
+	    }
                
           break;
         }
 
       std::cout << "Erreur : " << err << std::endl;
     }
-*/
+
   
   /*************************
    * 4 - Enregistrement de la solution et de l'évolution du résidu

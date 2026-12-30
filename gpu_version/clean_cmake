@@ -3,6 +3,4 @@
 cd "$(dirname "$0")" || exit 1
 
 rm -rf ./build/*
-rm -rf ./CMakeFiles
-rm -rf Makefile
-rm -rf CMakeCache.txt
+rm -rf ./build_cmake

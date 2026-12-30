@@ -6,7 +6,7 @@
 #include "parameters.h"
 
 
-
+// Décomposition de Cholesky incomplète généralisée pour le 1D et 2D
 inline Eigen::SparseMatrix<double, Eigen::RowMajor>
 incompleteCholesky(const Eigen::SparseMatrix<double, Eigen::RowMajor>& A) {
   const int N = static_cast<int>(A.rows());
@@ -82,6 +82,9 @@ incompleteCholesky(const Eigen::SparseMatrix<double, Eigen::RowMajor>& A) {
 }
 
 
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 class Precond
@@ -104,6 +107,7 @@ Precond * get_precond( const Parameters & params, const Eigen::SparseMatrix<doub
  **********************/
 
 
+// Préconditionneur identitée
 class Identity : public Precond
 {
  public :
@@ -111,6 +115,7 @@ class Identity : public Precond
 };
 
 
+// Préconditionneur Gauss-Seidel
 class GS : public Precond
 {
  public :
@@ -118,6 +123,7 @@ class GS : public Precond
 };
 
 
+// Préconditionneur Cholesky Incomplet
 class Cholesky : public Precond
 {
  public :
