@@ -26,7 +26,7 @@ void perf_study( Parameters & params, HelmSystem * helm_system, SourceTerm * sou
   params.n_x = params.list_n_perf[0];
   params.n_y = params.list_n_perf[0];
   
-  for (int i(0); i<params.list_n_perf.size(); i++)
+  for (int i(0); i < static_cast<int>(params.list_n_perf.size()); i++)
     {
 
       if (params.list_fix[0] == 0){params.n_x = params.list_n_perf[i];}
