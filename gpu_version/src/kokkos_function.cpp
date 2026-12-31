@@ -5,6 +5,38 @@
 #include <cmath>
 
 
+
+// Fonction permettant d'afficher les informations liées à où sont stockées la matrice et la mémoire
+// Ça permet de s'assurer que l'on exécute tout bien sur le GPU
+template <typename MatrixType>
+void print_matrix_location(const MatrixType& A, const char* name = "mat_A") {
+  std::cout << "[" << name << "] "
+            << "exec_space = " << typename MatrixType::execution_space().name()
+            << ", mem_space = " << typename MatrixType::memory_space().name()
+            << ", row_map_mem = " << typename decltype(A.graph.row_map)::memory_space().name()
+            << ", values_mem = " << typename decltype(A.values)::memory_space().name()
+            << std::endl;
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+std::vector<double> to_std_vector(const VectorType& v) {
+  const std::size_t n = v.extent(0);
+  auto h_v = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), v);
+
+  std::vector<double> out(n, 0.0);
+  for (std::size_t i = 0; i < n; ++i) {
+    out[i] = static_cast<double>(h_v(i));
+  }
+  return out;
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
 CrsMatrixType build_crs(const char* name, int rows, int cols,
                         const std::vector<int>& row_ptr,
                         const std::vector<int>& col_idx,

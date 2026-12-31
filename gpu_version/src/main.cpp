@@ -5,6 +5,7 @@
 #include "create_file.h"
 #include "gpfile_create.h"
 #include "mode_perf.h"
+#include "kokkos_function.h"
 
 #include <string>
 #include <fstream>
@@ -12,20 +13,6 @@
 #include <algorithm>
 #include <random>
 #include <Kokkos_Core.hpp>
-
-
-
-// Fonction permettant d'afficher les informations liées à où sont stockées la matrice et la mémoire
-// Ça permet de s'assurer que l'on exécute tout bien sur le GPU
-template <typename MatrixType>
-void print_matrix_location(const MatrixType& A, const char* name = "mat_A") {
-  std::cout << "[" << name << "] "
-            << "exec_space = " << typename MatrixType::execution_space().name()
-            << ", mem_space = " << typename MatrixType::memory_space().name()
-            << ", row_map_mem = " << typename decltype(A.graph.row_map)::memory_space().name()
-            << ", values_mem = " << typename decltype(A.values)::memory_space().name()
-            << std::endl;
-}
 
 
 
@@ -62,7 +49,7 @@ int main( int argc, char ** argv )
 
     HelmSystem * helm_system = get_helm_system( params );
     helm_system->create_A( params );
-    print_matrix_location( helm_system->mat_A);
+    print_matrix_location( helm_system->mat_A); // On affiche où est stockée la matrice A, normalement sur CUDA
 
     std::cout << "Matrice A symétrique ? (0 = non, 1 = oui) : " << isSymmetric( helm_system->mat_A, 1e-12 ) << std::endl;
 

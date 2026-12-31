@@ -1,18 +1,7 @@
 #include <fstream>
 #include "create_file.h"
+#include "kokkos_function.h"
 #include <Kokkos_Core.hpp>
-
-
-std::vector<double> to_std_vector(const VectorType& v) {
-  const std::size_t n = v.extent(0);
-  auto h_v = Kokkos::create_mirror_view_and_copy(Kokkos::HostSpace(), v);
-
-  std::vector<double> out(n, 0.0);
-  for (std::size_t i = 0; i < n; ++i) {
-    out[i] = static_cast<double>(h_v(i));
-  }
-  return out;
-}
 
 
 
