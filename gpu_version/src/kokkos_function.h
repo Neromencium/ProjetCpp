@@ -22,8 +22,21 @@ using VectorType = Kokkos::View<double*, Kokkos::DefaultExecutionSpace>;
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
+// Fonction permettant d'afficher les informations liées à où sont stockées la matrice et la mémoire
+// Ça permet de s'assurer que l'on exécute tout bien sur le GPU
 template <typename MatrixType>
-void print_matrix_location(const MatrixType& A, const char* name);
+void print_matrix_location(const MatrixType& A, const char* name) {
+  std::cout << "[" << name << "] "
+            << "exec_space = " << typename MatrixType::execution_space().name()
+            << ", mem_space = " << typename MatrixType::memory_space().name()
+            << ", row_map_mem = " << typename decltype(A.graph.row_map)::memory_space().name()
+            << ", values_mem = " << typename decltype(A.values)::memory_space().name()
+            << std::endl;
+}
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 std::vector<double> to_std_vector(const VectorType& v);
 
