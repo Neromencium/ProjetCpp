@@ -9,7 +9,7 @@
 // Fonction permettant d'afficher les informations liées à où sont stockées la matrice et la mémoire
 // Ça permet de s'assurer que l'on exécute tout bien sur le GPU
 template <typename MatrixType>
-void print_matrix_location(const MatrixType& A, const char* name = "mat_A") {
+void print_matrix_location(const MatrixType& A, const char* name) {
   std::cout << "[" << name << "] "
             << "exec_space = " << typename MatrixType::execution_space().name()
             << ", mem_space = " << typename MatrixType::memory_space().name()
