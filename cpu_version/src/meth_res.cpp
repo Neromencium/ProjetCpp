@@ -297,9 +297,6 @@ void RBGS::res_system(const Parameters & params, const HelmSystem * helm_system,
 
   if (norm_b == 0.0) {
     X = Eigen::VectorXd::Zero(N);
-    if (!params.mode_perf) {
-      list_residu.push_back(0.0);
-    }
     return;
   }
 
@@ -313,6 +310,7 @@ void RBGS::res_system(const Parameters & params, const HelmSystem * helm_system,
   red_rows.reserve((N + 1) / 2);
   black_rows.reserve((N + 1) / 2);
 
+  // Création de deux listes, une pour avoir les indices des noeuds rouges et l'autre pour avoir les noeuds noirs
   for (int j = 0; j < ny_in; ++j) {
     for (int i = 0; i < nx_in; ++i) {
       const int row = j * nx_in + i;
@@ -324,15 +322,21 @@ void RBGS::res_system(const Parameters & params, const HelmSystem * helm_system,
     }
   }
 
+  // Calcul et stockage des 1/A_ii
   std::vector<double> inv_diag(N, 1.0);
   for (int row = 0; row < N; ++row) {
     const double d = A.coeff(row, row);
     inv_diag[row] = (std::abs(d) > 1e-15) ? (1.0 / d) : 0.0;
   }
 
+  // Fonction lambda permettant de mettre à jour plusieurs inconnues, leurs indices est l'argument d'entrée
   auto sweep = [&](const std::vector<int> & indices) {
     for (int idx = 0; idx < static_cast<int>(indices.size()); ++idx) {
+
+      // Récupération de l'indice de l'inconnu à mettre à jour
       const int row = indices[idx];
+
+      // Initialisation de la variable associée à la contribution de tous les autres coefficients de la ligne
       double sigma = 0.0;
 
       for (Eigen::SparseMatrix<double, Eigen::RowMajor>::InnerIterator it(A, row); it; ++it) {
@@ -343,18 +347,28 @@ void RBGS::res_system(const Parameters & params, const HelmSystem * helm_system,
 
       X[row] = (b[row] - sigma) * inv_diag[row];
     }
+
+    // En somme cela calcule X_i = 1/A_ii * (b_i - somme (A_ij Xj) pour j != i )
+    // Il s'agit de la formule de Gauss-Seidel
   };
 
+
+  // Début actuel de l'algorithme
   Eigen::VectorXd r = b - A * X;
   double res_rel = r.norm() / norm_b;
   int iter = 0;
   const int check_every = 10;
 
   while (res_rel > params.tol && iter < params.n_iter_max) {
+
+    // Mis à jour des inconnues rouges
     sweep(red_rows);
+
+    // Mis a jour des inconnues noires
     sweep(black_rows);
     ++iter;
 
+    // Le résidu relatif est recalculé tous les "check_every" itérations
     if (iter % check_every == 0 || iter == params.n_iter_max) {
       r.noalias() = b - A * X;
       res_rel = r.norm() / norm_b;
@@ -367,6 +381,7 @@ void RBGS::res_system(const Parameters & params, const HelmSystem * helm_system,
     }
   }
 
+  // Calcul du résidu à la dernière itération après convergence 
   if (iter % check_every != 0 && iter != params.n_iter_max) {
     r.noalias() = b - A * X;
     res_rel = r.norm() / norm_b;
