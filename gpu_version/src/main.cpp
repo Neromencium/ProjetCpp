@@ -49,7 +49,7 @@ int main( int argc, char ** argv )
 
     HelmSystem * helm_system = get_helm_system( params );
     helm_system->create_A( params );
-    print_matrix_location( helm_system->mat_A); // On affiche où est stockée la matrice A, normalement sur CUDA
+    print_matrix_location( helm_system->mat_A, "mat_A"); // On affiche où est stockée la matrice A, normalement sur CUDA
 
     std::cout << "Matrice A symétrique ? (0 = non, 1 = oui) : " << isSymmetric( helm_system->mat_A, 1e-12 ) << std::endl;
 
@@ -91,6 +91,51 @@ int main( int argc, char ** argv )
     else {
       perf_study(params, helm_system, source_term, algo);
     }
+
+    
+    //***************************************
+
+    
+    // Calcul de l'erreur quand il y a solution exacte et que l'on ne fait pas d'étude du temps de calcul
+    if (params.sol_exacte_activated && params.mode_perf == false)
+      {
+	std::vector<double> X_vec = to_std_vector(X);
+	
+	double err = 0.0;
+
+	switch(params.dimension)
+	  {
+	  case 1 :    
+	    for (int i(0); i<params.n_x - 2; i++)
+	      {
+		double xi = params.a_x + (i+1)*params.h_x;
+		err = std::max( err, std::abs( X_vec[i] - helm_system->sol_exacte({xi}, params) ) );
+	      }  
+	    break;
+
+	  case 2:
+	    int nx_in = params.n_x - 2 ;
+	    auto id = [nx_in](int i, int j) { return j * nx_in + i; };
+
+	    for (int j(0); j<params.n_y - 2; j++)
+	      {
+		double yj = params.a_y + (j+1)*params.h_y;
+	      
+		for (int i(0); i<params.n_x - 2; i++)
+		  {
+		    double xi = params.a_x + (i+1)*params.h_x;
+		    const int row = id(i, j);
+		  
+		    err = std::max( err, std::abs( X_vec[row] - helm_system->sol_exacte({xi, yj}, params) ) );
+		  }
+	      }
+               
+	    break;
+	  }
+
+	std::cout << "Erreur : " << err << std::endl;
+      }
+
 
   
     /*************************

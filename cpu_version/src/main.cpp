@@ -81,6 +81,7 @@ int main( int argc, char ** argv )
   
   //***************************************
 
+  
   // Calcul de l'erreur quand il y a solution exacte et que l'on ne fait pas d'étude du temps de calcul
   if (params.sol_exacte_activated && params.mode_perf == false)
     {

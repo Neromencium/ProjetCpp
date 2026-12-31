@@ -23,7 +23,7 @@ using VectorType = Kokkos::View<double*, Kokkos::DefaultExecutionSpace>;
 
 
 template <typename MatrixType>
-void print_matrix_location(const MatrixType& A, const char* name = "mat_A");
+void print_matrix_location(const MatrixType& A, const char* name);
 
 std::vector<double> to_std_vector(const VectorType& v);
 
